@@ -36,9 +36,10 @@ if (preg_match('~^(data|core|content|modules)(/|$)~', $path)) { http_response_co
 if (str_starts_with($path, 'media/')) media_serve($path);
 if (str_starts_with($path, 'theme/')) asset_serve($path);
 if ($path === 'logo') logo_serve();
-$assets = ['admin.css' => 'text/css', 'admin.js' => 'text/javascript', 'icon.svg' => 'image/svg+xml'];
-if (isset($assets[$path])) {
-    header('Content-Type: '.$assets[$path].'; charset=utf-8');
+const BACKEND_DATEIEN = ['admin.css' => 'text/css', 'admin.js' => 'text/javascript', 'icon.svg' => 'image/svg+xml'];
+if (isset(BACKEND_DATEIEN[$path])) {
+    header('Content-Type: '.BACKEND_DATEIEN[$path].'; charset=utf-8');
+    header('Cache-Control: '.(isset($_GET['v']) ? 'max-age=31536000' : 'no-cache'));   // mit ?v=… ändert sich die Adresse bei jedem Update
     readfile(__DIR__.'/'.$path); exit;
 }
 if (in_array('archiv', $config['modules'] ?? [], true)) ensure_archive();
