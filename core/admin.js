@@ -250,6 +250,7 @@ function editor() {
             remember(); pick(null); text = n; range = null;
         }
         if (k === aktuell) return;
+        const vorher = k?.getBoundingClientRect().top;
         parken();
         aktuell = k;
         if (!k) return;
@@ -262,11 +263,14 @@ function editor() {
         leiste.style.left = '0';
         leiste.style.left = `${Math.min(0, box.getBoundingClientRect().right - leiste.getBoundingClientRect().right)}px`;
         k.style.setProperty('--leiste', `${leiste.offsetHeight + 8}px`);
+        // Über der ersten Reihe Platz schaffen, sonst läge die Leiste auf dem Titel. Der Text bleibt dabei unter dem Finger.
+        holder.style.paddingTop = `${Math.max(0, holder.getBoundingClientRect().top - leiste.getBoundingClientRect().top)}px`;
+        if (k.contains(document.activeElement)) scrollBy(0, k.getBoundingClientRect().top - vorher);
     }
     // Werkzeuge aus dem Block nehmen, etwa bevor er verschwindet
     function parken() {
         aktuell?.classList.remove('aktiv'); aktuell?.style.removeProperty('--leiste'); aktuell = null;
-        leiste.hidden = true; box.append(leiste); tableTools.classList.remove('fest'); tableTools.hidden = true; box.append(tableTools);
+        holder.style.paddingTop = ''; leiste.hidden = true; box.append(leiste); tableTools.classList.remove('fest'); tableTools.hidden = true; box.append(tableTools);
     }
     const activate = n => aktiv(n.closest('.blockkarte'), n);
     const LEERE_TABELLE = '<table><tbody><tr>' + '<th><br></th>'.repeat(3) + '</tr>' + ('<tr>' + '<td><br></td>'.repeat(3) + '</tr>').repeat(2) + '</tbody></table>';
