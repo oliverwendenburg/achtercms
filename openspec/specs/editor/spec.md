@@ -50,3 +50,14 @@ Der Editor MUST aus einer Tabellenkalkulation kopierte Zellen in die Zellen eine
 #### Scenario: Tabelle in einem vorhandenen Text
 - **WHEN** ein Redakteur eine Tabelle im Text als eigenen Block herauslöst
 - **THEN** entstehen Text, Tabelle und Text als drei Blöcke; ohne diesen Schritt bleibt die Tabelle im Text
+
+### Requirement: Eingaben während des Speicherns
+Das System MUST Eingaben, die während eines laufenden Speicherns entstehen, als ungespeichert behandeln und einen zweiten Speichervorgang währenddessen unterdrücken.
+
+#### Scenario: Weiterschreiben beim Speichern
+- **WHEN** nach dem Klick auf Speichern weitergeschrieben wird, bevor die Antwort da ist
+- **THEN** meldet der Editor die neuen Änderungen als ungespeichert und warnt beim Verlassen der Seite
+
+#### Scenario: Doppelklick
+- **WHEN** zweimal kurz hintereinander auf Speichern geklickt wird
+- **THEN** wird nur einmal gesendet
