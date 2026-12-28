@@ -1,0 +1,27 @@
+Title: Startseite
+
+----
+
+Id: startseite
+
+----
+
+Date: 2026-01-01 12:00
+
+----
+
+Version: 1
+
+----
+
+Published: 1
+
+----
+
+Sort: 1
+
+----
+
+Text:
+
+<p>Willkommen beim Musterverein. Diese Website besteht aus Beispielseiten, die zeigen, was AchterCMS kann. Alles lässt sich im Backend ändern oder löschen.</p>

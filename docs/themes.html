@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Themes – AchterCMS</title>
+<meta name="description" content="Eigene Vorlagen für AchterCMS schreiben.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="kopf"><a class="marke" href="index.html"><img src="icon.svg" alt="">AchterCMS</a><a href="index.html">Überblick</a><a href="installation.html">Installation</a><a href="redaktion.html">Redaktion</a><a href="themes.html" aria-current="page">Themes</a></header>
+<main>
+
+<h1>Themes</h1>
+<p class="vorspann">Jede Website hat ihren Ordner <code>theme/</code>. Was dort fehlt, kommt Datei für Datei aus <code>core/theme/</code>. Zum Ändern kopiert man die Datei von dort.</p>
+<p>Das Standard-Theme passt sich Handy und Dunkelmodus an. Farben und Schriften stehen oben in <code>core/theme/assets/style.css</code>. Für eine Seite mit Kacheln ihrer Unterseiten trägt man <code>Template: uebersicht</code> in die <code>seite.txt</code> ein.</p>
+<pre><code>theme/theme.php              Einstellungen und Daten (optional)
+theme/layouts/standard.php   Seitengerüst, gibt $content aus
+theme/templates/             startseite, seite, artikel, artikelliste, suche, fehler, html
+theme/snippets/              wiederverwendete Teile
+theme/assets/                CSS, JS, Bilder; nur dieser Ordner ist öffentlich</code></pre>
+<h2>Vorlagen</h2>
+<p>Vorlagen sind normales PHP mit einer Zusatzregel: <code>&lt;?= $x ?&gt;</code> maskiert immer. <code>echo</code> und <code>print</code> sind gesperrt. Fertiges HTML gibt man bewusst mit <code>&lt;?= html($x) ?&gt;</code> aus.</p>
+<pre><code>&lt;?php foreach ($paging['items'] as $article): ?&gt;
+    &lt;h2&gt;&lt;a href="&lt;?= item_url($article) ?&gt;"&gt;&lt;?= $article['title'] ?&gt;&lt;/a&gt;&lt;/h2&gt;
+    &lt;?= snippet('teaser', ['article' =&gt; $article]) ?&gt;
+&lt;?php endforeach ?&gt;</code></pre>
+<h2>Variablen</h2>
+<div class="tabelle"><table>
+<tr><th>Wo</th><th>Was</th></tr>
+<tr><td>überall</td><td><code>$site</code> (name, url, search), <code>$page</code>, <code>$title</code>, <code>$template</code></td></tr>
+<tr><td>startseite</td><td><code>$articles</code></td></tr>
+<tr><td>artikelliste</td><td><code>$paging</code>, <code>$year</code>, <code>$month</code>, <code>$years</code>, <code>$months</code></td></tr>
+<tr><td>suche</td><td><code>$suche</code></td></tr>
+</table></div>
+<h2>Helfer</h2>
+<div class="tabelle"><table>
+<tr><th>Zweck</th><th>Funktionen</th></tr>
+<tr><td>Text</td><td><code>text</code>, <code>first_paragraph</code>, <code>words</code>, <code>date_de</code></td></tr>
+<tr><td>Bilder</td><td><code>cover_url</code>, <code>figure</code>, <code>asset</code></td></tr>
+<tr><td>Navigation</td><td><code>item_url</code>, <code>menu</code>, <code>footer_menu</code>, <code>trail</code>, <code>paging</code>, <code>pager</code></td></tr>
+<tr><td>Aufbau</td><td><code>snippet</code>, <code>layout</code></td></tr>
+</table></div>
+<h2>Erweitern</h2>
+<ul>
+<li><b>Eigener Seitentyp:</b> <code>Template: termine</code> in der <code>seite.txt</code> wählt <code>templates/termine.php</code>. Gibt es sie nicht, gilt <code>seite.php</code>.</li>
+<li><b>Eigene Daten:</b> <code>'daten' =&gt; ['startseite' =&gt; fn(array $d) =&gt; [...]]</code> in <code>theme.php</code>, <code>'*'</code> gilt für alle Seiten.</li>
+<li><b>Module</b> liegen unter <code>modules/NAME/module.php</code>, werden in <code>config.php</code> eingetragen und rufen <code>view()</code> oder <code>theme_page()</code> auf.</li>
+</ul>
+<p class="hinweis">Die Seiten erlauben nur Skripte, Stile und Schriften von der eigenen Website. Inline-Skripte, <code>style</code>-Attribute und fremde Einbindungen blockiert der Browser.</p>
+
+</main>
+<footer>AchterCMS 1.0.0</footer>
+</body>
+</html>

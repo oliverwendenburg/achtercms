@@ -1,0 +1,31 @@
+Title: Bilder und Galerie
+
+----
+
+Id: bilder
+
+----
+
+Date: 2026-01-01 12:00
+
+----
+
+Version: 1
+
+----
+
+Published: 1
+
+----
+
+Sort: 2
+
+----
+
+Menu: 1
+
+----
+
+Text:
+
+<p>Bilder lädt man im Backend per Ziehen hoch. Ein Klick auf ein Bild vergrößert es, mit den Pfeiltasten blättert man weiter.</p><p><img data-bild="wiese.jpg" alt="" class="links"></p><p>Dieses Bild wurde in den Text eingefügt und links ausgerichtet. Der Text fließt daran vorbei, solange der Bildschirm breit genug ist. Auf dem Handy steht das Bild allein in seiner Zeile.</p><p>Die Bildunterschrift kommt aus den Angaben zum Bild und muss nur einmal gepflegt werden.</p><h2>Rechts daneben</h2><p><img data-bild="abend.jpg" alt="" class="rechts"></p><p>Genauso geht es rechts. Alle Bilder des Eintrags erscheinen außerdem unten als Galerie.</p><p>Beim Bearbeiten eines Bildes lässt sich ein Fokuspunkt setzen. Er bleibt in jedem Zuschnitt sichtbar, etwa auf den Karten der Übersicht.</p>

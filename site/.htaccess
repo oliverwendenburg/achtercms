@@ -1,0 +1,11 @@
+Options -Indexes
+RewriteEngine On
+# HTTPS erzwingen: auf dem Server einkommentieren, sobald das Zertifikat läuft
+# RewriteCond %{HTTPS} !=on
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+RewriteRule (^|/)\.(?!well-known) - [F]
+RewriteRule ^(data|core|content|modules)(/|$) - [F,NC]
+RewriteRule ^config\.php(/|$) - [F,NC]
+RewriteRule ^theme/.*\.php(/|$) - [F,NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L]

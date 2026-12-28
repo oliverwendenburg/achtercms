@@ -1,0 +1,8 @@
+.DS_Store
+*.sql
+*.sql.gz
+data/
+content/
+!site/content/
+__pycache__/
+dist/

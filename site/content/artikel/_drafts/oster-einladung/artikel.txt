@@ -1,0 +1,19 @@
+Title: Einladung zum Osterfeuer
+
+----
+
+Id: beispiel-oster-einladung
+
+----
+
+Date: 2027-04-03 10:00
+
+----
+
+Version: 1
+
+----
+
+Text:
+
+<p>Ein Entwurf: Er erscheint erst, wenn man ihn veröffentlicht.</p>

@@ -1,0 +1,35 @@
+Title: Verein
+
+----
+
+Id: verein
+
+----
+
+Date: 2026-01-01 12:00
+
+----
+
+Version: 1
+
+----
+
+Published: 1
+
+----
+
+Sort: 2
+
+----
+
+Menu: 1
+
+----
+
+Template: uebersicht
+
+----
+
+Text:
+
+<p>Diese Seite nutzt einen eigenen Seitentyp: Sie zeigt ihre Unterseiten als Kacheln.</p>

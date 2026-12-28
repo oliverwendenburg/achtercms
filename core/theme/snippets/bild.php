@@ -1,0 +1,1 @@
+<figure class="<?= $class ?>"><a data-zoom href="<?= $large ?>"><img loading="lazy" src="<?= $src ?>" alt="<?= $caption ?>"></a><?php if ($caption !== ''): ?><figcaption><?= $caption ?></figcaption><?php endif ?></figure>

@@ -1,0 +1,27 @@
+Title: Erntedank mit langer Tafel
+
+----
+
+Id: beispiel-erntedank
+
+----
+
+Date: 2026-10-03 10:00
+
+----
+
+Version: 1
+
+----
+
+Published: 1
+
+----
+
+Distribute: 1
+
+----
+
+Text:
+
+<p>Kürbisse, Äpfel und selbst gebackenes Brot: Die Tafel reichte quer über die Wiese.</p><p>Jede und jeder hat etwas mitgebracht.</p><p>Im nächsten Jahr wollen wir das wiederholen.</p><p>Vorschläge nimmt der Vorstand gern entgegen.</p>

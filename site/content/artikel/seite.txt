@@ -1,0 +1,35 @@
+Title: Aktuelles
+
+----
+
+Id: archiv
+
+----
+
+Date: 2026-01-01 12:00
+
+----
+
+Version: 1
+
+----
+
+Published: 1
+
+----
+
+Sort: 1
+
+----
+
+Menu: 1
+
+----
+
+Template: artikel
+
+----
+
+Text:
+
+

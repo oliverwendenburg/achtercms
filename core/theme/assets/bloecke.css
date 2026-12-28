@@ -1,0 +1,15 @@
+/* Grundgestaltung der Blöcke, auch für Themes mit eigenem Stylesheet. :where() lässt sich leicht überschreiben. */
+:where(.block-text, .block-bild, .block-bildtext, .block-video, .block-downloads, .block-liste) { margin-block: 1.5rem; display: flow-root; }
+:where(.block-bild figure, .block-video, .block-bildtext figure) { margin: 0; }
+:where(.block-bild img, .block-bildtext img, .block-video video, .block-video audio) { width: 100%; height: auto; }
+:where(.block-bildtext) { display: grid; gap: 1.2rem; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+:where(.block-bildtext.rechts figure) { order: 2; }
+:where(.block-bildtext p:first-child) { margin-top: 0; }
+:where(.block-downloads ul) { list-style: none; padding: 0; }
+:where(.block-downloads li) { padding: .55rem 0; border-bottom: 1px solid #8884; overflow-wrap: anywhere; }
+:where(.block-downloads small) { opacity: .7; white-space: nowrap; margin-left: .4rem; }
+:where(.block-liste dl > div) { padding: .55rem 0; border-bottom: 1px solid #8884; }
+:where(.block-liste dt) { font-weight: 700; }
+:where(.block-liste dd) { margin: 0; }
+:where(.galerie, .block-video) + * { margin-top: 1.5rem; }
+@media (max-width: 40rem) { :where(.block-bildtext) { grid-template-columns: minmax(0, 1fr); } :where(.block-bildtext.rechts figure) { order: 0; } }

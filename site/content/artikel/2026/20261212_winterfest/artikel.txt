@@ -1,0 +1,23 @@
+Title: Lichterabend im ersten Schnee
+
+----
+
+Id: beispiel-winterfest
+
+----
+
+Date: 2026-12-12 10:00
+
+----
+
+Version: 1
+
+----
+
+Published: 1
+
+----
+
+Text:
+
+<p>Mit Laternen, Punsch und Gebäck haben wir das Jahr ausklingen lassen. Trotz Kälte blieben die meisten bis zum Schluss.</p><p>Ein großer Dank geht an alle, die aufgebaut und abgeräumt haben.</p>

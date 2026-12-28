@@ -1,0 +1,31 @@
+Title: Mitmachen
+
+----
+
+Id: mitmachen
+
+----
+
+Date: 2026-01-01 12:00
+
+----
+
+Version: 1
+
+----
+
+Published: 1
+
+----
+
+Sort: 2
+
+----
+
+Menu: 1
+
+----
+
+Text:
+
+<p>Neue Mitglieder sind willkommen.</p><ol><li>Vorbeikommen und kennenlernen</li><li>Antrag ausfüllen</li><li>Loslegen</li></ol><blockquote>Am besten lernt man uns beim Arbeitseinsatz kennen.</blockquote>

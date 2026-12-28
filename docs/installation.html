@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation – AchterCMS</title>
+<meta name="description" content="AchterCMS lokal ausprobieren, einrichten und auf den Server bringen.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="kopf"><a class="marke" href="index.html"><img src="icon.svg" alt="">AchterCMS</a><a href="index.html">Überblick</a><a href="installation.html" aria-current="page">Installation</a><a href="redaktion.html">Redaktion</a><a href="themes.html">Themes</a></header>
+<main>
+
+<h1>Installation</h1>
+<h2>Voraussetzungen</h2>
+<ul><li>PHP 8.3 oder neuer mit GD</li><li>auf dem Server: Apache mit <code>mod_rewrite</code> und ein gültiges Zertifikat für HTTPS</li></ul>
+<h2>Lokal ausprobieren</h2>
+<p>Das Repository in einen Ordner namens <code>achter-cms</code> holen und die Vorlage <code>site/</code> daneben kopieren:</p>
+<pre><code>git clone https://github.com/oliverwendenburg/achtercms.git achter-cms
+cp -R achter-cms/site meine-site
+php -S localhost:8000 -t meine-site achter-cms/tools/router.php</code></pre>
+<p>Die Vorlage bringt Beispielseiten mit, die alle Funktionen zeigen. Man kann sie im Backend anpassen oder einzeln löschen. Die Seite <code>content/artikel/</code> bleibt, sie ist das Artikelarchiv.</p>
+<p>Dann <code>http://localhost:8000/admin/</code> öffnen und das erste Admin-Konto anlegen. Das geht aus Sicherheitsgründen nur vom eigenen Rechner. Das Passwort braucht mindestens 10 Zeichen.</p>
+<p class="hinweis">Der eingebaute PHP-Server ist nur zum Ausprobieren gedacht.</p>
+<h2>Website einstellen</h2>
+<p>In <code>config.php</code> stehen der Name und die zugeschalteten Module:</p>
+<pre><code>&lt;?php
+return ['name' =&gt; 'Meine Website', 'modules' =&gt; ['suche', 'archiv']];</code></pre>
+<p>Das Logo der Anmeldeseite lädt man im Backend unter „Einstellungen“ hoch.</p>
+<h2>Auf den Server bringen</h2>
+<p>Am einfachsten mit dem Paket, das die richtigen Rechte schon mitbringt. ZIP entpacken und den <em>Inhalt</em> hochladen:</p>
+<ul>
+<li><code>python3 tools/paket.py</code> für eine neue Installation</li>
+<li><code>python3 tools/paket.py ../meine-site</code> für eine fertige Website</li>
+<li><code>python3 tools/paket.py --update</code> für ein Update (nur <code>core/</code> und <code>modules/</code>)</li>
+</ul>
+<h3>Dateirechte</h3>
+<p>Auf dem Server gilt: <strong>Ordner 755, Dateien 644</strong>, auch für den Hauptordner der Website (meist <code>htdocs</code>) und die <code>.htaccess</code>. Sind sie enger (700/600), meldet Apache „Server unable to read htaccess file, denying access to be safe“. Dann im FTP-Programm die Rechte des Hauptordners, der <code>.htaccess</code> und rekursiv der hochgeladenen Ordner so setzen. Wer ohne Paket hochlädt, prüft vorher lokal oder setzt <code>chmod -R u=rwX,go=rX</code> auf den Upload-Ordner.</p>
+<ol>
+<li>In einen Ordner hochladen: <code>index.php</code>, <code>config.php</code>, <code>.htaccess</code>, <code>theme/</code>, <code>content/</code>, <code>core/</code>, <code>modules/</code> und aus <code>data/</code> nur <code>.htaccess</code>, <code>users.php</code> und <code>logo.*</code>. Versteckte Dateien mitnehmen.</li>
+<li><code>content/</code> und <code>data/</code> müssen für PHP beschreibbar sein.</li>
+<li>Prüfen, dass diese Adressen „403 Forbidden“ liefern: <code>/data/users.php</code>, <code>/config.php</code>, <code>/content/artikel/seite.txt</code>, <code>/data/content-index-v2.json</code>.</li>
+<li>Sobald das Zertifikat läuft, in <code>.htaccess</code> die beiden Zeilen für HTTPS einkommentieren. Vorher nicht anmelden.</li>
+</ol>
+<h2>Sichern und aktualisieren</h2>
+<p>Zu sichern sind <code>content/</code> und <code>data/</code> (ohne <code>data/cache/</code>). Für ein Update werden nur <code>core/</code> und <code>modules/</code> ersetzt, dabei auch Änderungen an der <code>.htaccess</code> aus der Vorlage beachten.</p>
+<h2>So liegen die Inhalte</h2>
+<pre><code>content/startseite/seite.txt
+content/1_unser-verein/seite.txt            Zahl = Platz im Menü
+content/1_unser-verein/2_vorstand/seite.txt
+content/artikel/2026/20261020_titel/artikel.txt, foto.jpg, foto.jpg.txt
+…/_drafts/…                                 Entwürfe
+content/_trash/                             Gelöschtes</code></pre>
+<p>Wer Dateien von Hand ändert, lässt danach den Index neu aufbauen (Knopf im Backend).</p>
+
+</main>
+<footer>AchterCMS 1.0.0</footer>
+</body>
+</html>

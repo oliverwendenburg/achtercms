@@ -1,0 +1,31 @@
+Title: Datenschutz
+
+----
+
+Id: datenschutz
+
+----
+
+Date: 2026-01-01 12:00
+
+----
+
+Version: 1
+
+----
+
+Published: 1
+
+----
+
+Sort: 11
+
+----
+
+Footer: 1
+
+----
+
+Text:
+
+<p><b>Beispielseite ohne rechtlichen Inhalt.</b> Hier gehört die Datenschutzerklärung des Vereins hin.</p>

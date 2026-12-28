@@ -1,0 +1,23 @@
+Title: Frühjahrsputz auf dem Gelände
+
+----
+
+Id: beispiel-fruehjahrsputz
+
+----
+
+Date: 2026-03-21 10:00
+
+----
+
+Version: 1
+
+----
+
+Published: 1
+
+----
+
+Text:
+
+<p>Zwanzig Helferinnen und Helfer haben die Wege freigeschnitten und die Wasserleitung geprüft.</p>

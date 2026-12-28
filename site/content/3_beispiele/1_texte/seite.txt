@@ -1,0 +1,31 @@
+Title: Texte gestalten
+
+----
+
+Id: texte
+
+----
+
+Date: 2026-01-01 12:00
+
+----
+
+Version: 1
+
+----
+
+Published: 1
+
+----
+
+Sort: 1
+
+----
+
+Menu: 1
+
+----
+
+Text:
+
+<h2>Überschrift</h2><p>Ein Absatz mit <b>fetter</b>, <i>kursiver</i> und <u>unterstrichener</u> Schrift, dazu <span class="rot">Rot zum Hervorheben</span>, <span class="gross">große</span> und <span class="klein">kleine</span> Schrift, <s>Durchgestrichenes</s>, x<sup>2</sup> und H<sub>2</sub>O. Ein <a href="https://example.org">Link</a> gehört auch dazu.</p><h3>Zwischenüberschrift</h3><ul><li>Aufzählung</li><li>mit mehreren Punkten<ul><li>auch eingerückt</li></ul></li></ul><ol><li>Nummeriert</li><li>der Reihe nach</li></ol><blockquote>Ein Zitat hebt sich vom übrigen Text ab.</blockquote><p class="mitte">Zentriert</p><p class="ende">Rechtsbündig</p><p class="block">Blocksatz verteilt die Wörter so, dass beide Ränder bündig sind. Dafür braucht es ein paar Zeilen Text, damit man die Wirkung auch sieht.</p><hr><table><tbody><tr><th>Wann</th><th>Was</th><th>Wo</th></tr><tr><td>Samstag, 10 Uhr</td><td>Arbeitseinsatz</td><td>Vereinsgelände</td></tr><tr><td>Sonntag, 15 Uhr</td><td>Kaffeetafel</td><td>Vereinsheim</td></tr></tbody></table>

@@ -1,0 +1,23 @@
+Title: Pflanzentauschbörse gut besucht
+
+----
+
+Id: beispiel-pflanzentausch
+
+----
+
+Date: 2026-05-09 10:00
+
+----
+
+Version: 1
+
+----
+
+Published: 1
+
+----
+
+Text:
+
+<p>Tomaten, Kräuter und Stauden haben neue Besitzer gefunden. Im Herbst gibt es die nächste Runde.</p>

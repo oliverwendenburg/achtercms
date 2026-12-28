@@ -1,0 +1,23 @@
+Title: Unser Stand auf dem Herbstmarkt
+
+----
+
+Id: beispiel-herbstmarkt
+
+----
+
+Date: 2025-09-20 10:00
+
+----
+
+Version: 1
+
+----
+
+Published: 1
+
+----
+
+Text:
+
+<p>Marmelade und Saatgut waren schon am Mittag ausverkauft.</p>

@@ -1,0 +1,31 @@
+Title: Vorstand
+
+----
+
+Id: vorstand
+
+----
+
+Date: 2026-01-01 12:00
+
+----
+
+Version: 1
+
+----
+
+Published: 1
+
+----
+
+Sort: 1
+
+----
+
+Menu: 1
+
+----
+
+Text:
+
+<p>Eine Unterseite mit einer Tabelle. Links steht die Navigation des Bereichs.</p><table><tbody><tr><th>Amt</th><th>Name</th></tr><tr><td>Vorsitz</td><td>Erika Muster</td></tr><tr><td>Kasse</td><td>Max Beispiel</td></tr><tr><td>Schriftführung</td><td>Kim Vorlage</td></tr></tbody></table>

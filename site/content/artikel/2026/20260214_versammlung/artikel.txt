@@ -1,0 +1,23 @@
+Title: Jahreshauptversammlung
+
+----
+
+Id: beispiel-versammlung
+
+----
+
+Date: 2026-02-14 10:00
+
+----
+
+Version: 1
+
+----
+
+Published: 1
+
+----
+
+Text:
+
+<p>Der Vorstand wurde im Amt bestätigt. Der Beitrag bleibt in diesem Jahr unverändert. Dieser Artikel zeigt, wie ein Eintrag ohne Bild aussieht.</p>

@@ -1,0 +1,31 @@
+Title: Impressum
+
+----
+
+Id: impressum
+
+----
+
+Date: 2026-01-01 12:00
+
+----
+
+Version: 1
+
+----
+
+Published: 1
+
+----
+
+Sort: 10
+
+----
+
+Footer: 1
+
+----
+
+Text:
+
+<p><b>Beispieltext, bitte ersetzen.</b></p><p>Musterverein e. V.<br>Musterweg 1<br>12345 Musterstadt</p>

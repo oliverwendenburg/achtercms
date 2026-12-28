@@ -1,0 +1,8 @@
+schema: spec-driven
+
+context: |
+  AchterCMS ist ein eigenes Flat-File-CMS ohne Datenbank: PHP 8.4 ohne Composer, Vanilla-JavaScript.
+  Bis zu 10 Websites, 5 bis 6 Redakteure, Bedienung auch am Handy. Schreibweise immer "AchterCMS".
+  Ziele: wenig Code, keine Abhängigkeiten, sichere Vorgaben, verständlich für Vereine.
+  Texte, Spezifikationen und Kommentare auf Deutsch; die Schlüsselwörter Requirement, Scenario, MUST, WHEN, THEN bleiben englisch.
+  Überblick: docs/entwicklung/.

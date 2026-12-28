@@ -1,0 +1,23 @@
+Title: Sommerfest bis in die Nacht
+
+----
+
+Id: beispiel-sommerfest
+
+----
+
+Date: 2026-07-18 10:00
+
+----
+
+Version: 1
+
+----
+
+Published: 1
+
+----
+
+Text:
+
+<p>Bei bestem Wetter haben wir gefeiert. Der Grill lief bis in den Abend, die Kinder haben Saatbomben gebastelt.</p><h2>Das Programm</h2><ul><li>Führung über das Gelände</li><li>Kaffee und Kuchen</li><li>Musik am Feuer</li></ul>

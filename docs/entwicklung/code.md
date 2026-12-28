@@ -1,0 +1,374 @@
+# Code-Referenz
+
+<!-- erzeugt von tools/funktionen.py, nicht von Hand ändern -->
+
+Alle benannten Funktionen mit Zeile und dem Kommentar darüber. Aufbau und Abläufe: [architektur.md](architektur.md), [ablaeufe.md](ablaeufe.md).
+
+## core/admin.php
+
+Module dürfen eigene Seiten im Backend mitbringen: modules/<name>/admin.php gibt titel, darf($u) und seite($u, $arg, $post) zurück
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `admin_modules(array $u): array` | 3 | Module dürfen eigene Seiten im Backend mitbringen: modules/&lt;name>/admin.php gibt titel, darf($u) und seite($u, $arg, $post) zurück |
+| `admin_module_links(array $u, string $active): string` | 13 | Menüeinträge der Module in der Seitenleiste |
+| `admin_page(string $title, string $body, ?array $u = null, string $active = ''): never` | 20 | Gerüst jeder Backend-Seite samt Sicherheitsheadern |
+| `gast_kopf(): string` | 44 | Kopf der Anmelde- und Einrichtungsseite: Logo, Name der Website, Hinweis aufs Backend |
+| `logo_file(): ?string` | 51 | Pfad des hochgeladenen Logos oder null |
+| `logo_url(): string` | 56 | Adresse des Logos, ersatzweise das Zeichen des CMS |
+| `logo_serve(): never` | 58 | Liefert das Logo aus, ohne Skripte darin auszuführen |
+| `logo_save(array $f): string` | 68 | Speichert das hochgeladene Logo; Rückgabe ist die Fehlermeldung oder '' |
+| `admin_settings(array $u, bool $post): never` | 80 | Seite "Einstellungen" (Logo) |
+| `area(array $m): string` | 97 | Bereich einer Seite: menu, footer oder none |
+| `admin_areas(string $active): string` | 100 | Seitenbaum in den drei Bereichen |
+| `admin_node(array $m, string $active, int $depth): string` | 110 | Ein Knoten des Seitenbaums samt Unterseiten |
+| `may_pages(array $u): void` | 123 | Bricht ab, wenn das Konto keine Seiten ändern darf |
+| `csrf_field(): string` | 125 | Verstecktes Formularfeld mit CSRF-Schlüssel |
+| `redirect(string $to): never` | 127 | Weiterleitung 303 relativ zur Website |
+| `json_out(array $d, int $code = 200): never` | 129 | JSON antworten und beenden |
+| `need(array $u, ?array $item): array` | 131 | Eintrag muss existieren und bearbeitbar sein |
+| `field(string $label, string $name, string $type = 'text', string $extra = ''): string` | 137 | Pflichtfeld für Anmelde- und Kontoformulare |
+| `admin_route(string $path): void` | 142 | Verteiler für alle Adressen unter /admin |
+| `admin_setup(bool $post): never` | 188 | Ersteinrichtung nur vom eigenen Rechner, sonst könnte sich jeder zum Admin machen. |
+| `admin_list(array $u): never` | 208 | Artikelliste mit Suche, Statusfilter und Blättern |
+| `new_item(array $u, string $type, array $more = []): never` | 240 | Leeren Entwurf anlegen und in den Editor wechseln |
+| `admin_new(array $u): never` | 247 | Neuer Artikel |
+| `admin_new_page(array $u): never` | 249 | Neue Seite, optional unter einer Elternseite |
+| `admin_move(array $u): never` | 256 | Verschieben im Baum: vor, nach oder in eine andere Seite, oder in einen Bereich |
+| `page_options(string $self, string $selected, string $parent = '', int $depth = 0): string` | 293 | Auswahlliste möglicher Elternseiten |
+| `icon(string $name): string` | 324 | SVG-Symbol der Werkzeugleiste |
+| `toolbar(): string` | 328 | Werkzeugleiste samt Kontextleisten für Tabelle und Bild |
+| `admin_edit(array $u, array $i): never` | 352 | Editorseite eines Eintrags |
+| `admin_save(array $u, array $old): never` | 399 | Speichert aus dem Editor: Versionsprüfung, HTML-Filter, Adresse, Status |
+| `admin_upload(array $i): never` | 474 | Nimmt ein Bild oder PDF zu einem Eintrag an |
+| `admin_teil(array $i): never` | 479 | Nimmt ein Stück einer großen Datei an |
+| `admin_users(array $u, bool $post): never` | 485 | Konten und Rechte verwalten |
+
+## core/app.php
+
+AchterCMS: Einstieg. Die Site-index.php setzt SITE und bindet diese Datei ein.
+
+Keine eigenen Funktionen: siehe Kopfkommentar und [architektur.md](architektur.md).
+
+## core/auth.php
+
+Benutzer, Rollen, Anmeldung. data/users.php ist PHP, damit es nie als Text ausgeliefert wird.
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `users(): array` | 3 | Benutzer, Rollen, Anmeldung. data/users.php ist PHP, damit es nie als Text ausgeliefert wird. |
+| `users_save(array $u): void` | 5 | Konten nach data/users.php schreiben |
+| `roles(): array` | 11 | Rechte der Rollen (data/roles.json, sonst Vorgabe) |
+| `session_boot(): void` | 15 | Sitzung starten, Cookie "achter", CSRF-Schlüssel |
+| `siegel(array $u): string` | 25 | Prüfwert zum Konto: ändert sich das Passwort, endet die Sitzung |
+| `session_login(string $name): void` | 27 | Sitzung für ein Konto neu aufbauen |
+| `user(): ?array` | 32 | Angemeldetes Konto oder null |
+| `csrf_check(): void` | 39 | Bricht mit 403 ab, wenn der CSRF-Schlüssel fehlt oder falsch ist |
+| `login(string $name, string $pass): string` | 44 | Anmeldung mit Sperre nach Fehlversuchen; Rückgabe ist die Fehlermeldung oder "" |
+| `can_edit(array $u, array $item): bool` | 69 | Darf das Konto diesen Eintrag bearbeiten? |
+
+## core/bloecke.php
+
+Blöcke: Eine Seite besteht aus frei sortierbaren Abschnitten. Jede Blockart ist nur eine Feldbeschreibung (core/felder.php) und eine Vorlage snippets/block-<art>.php. Themes ergänzen eigene Arten über die Seitentypen. Ohne gespeicherte Blöcke gilt wie bisher: ein Textblock und darunter die Seitengalerie.
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `bloecke(array $item): array` | 18 | Die Blöcke eines Eintrags, auch für Seiten ohne gespeicherte Blöcke |
+| `bloecke_pruefen(array $arten, array $eingabe, array $bilder, array $dateien, callable $html, array $alt = []): array\|string` | 22 | Prüft die Blöcke aus dem Editor. $html säubert Textfelder. Gibt Fehlermeldung oder Liste zurück. |
+| `bloecke_noetig(array $bloecke): bool` | 45 | Braucht es das Feld "Bloecke"? Ein Textblock mit Seitengalerie am Ende ist der Normalfall ohne. |
+| `werte_flach(array $daten): array` | 48 | Alle Werte aus Blöcken oder Feldern, außer Blockart und Text. Darunter sind die ausgewählten Dateien, egal wie ein Theme seine Felder nennt. |
+| `datei_verwendet(array $item, string $file): bool` | 57 | Ist die Datei auf der veröffentlichten Seite zu sehen? |
+| `bloecke_text(string $json): string` | 67 | Text der Blöcke außerhalb der Textfelder, für die Suche |
+| `bloecke_html(array $item): string` | 76 | Alle Blöcke als HTML |
+
+## core/dateien.php
+
+Dateien neben Bildern: Downloads, Video und Ton. Endung => [MIME-Typ, Kurzname, im Browser anzeigen]
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `datei_endung(string $file): string` | 16 | Endung in Kleinbuchstaben |
+| `datei_enthaelt(string $pfad, string $muster): bool` | 18 | Durchsucht auch große Dateien, ohne sie ganz in den Speicher zu laden |
+| `datei_pruefen(string $pfad, string $endung): bool` | 28 | Passt der Inhalt zur Endung? Office-Dateien mit Makros werden abgelehnt. |
+| `dateien_lesen(string $dir): array` | 42 | Alle Dateien eines Ordners außer Bildern, mit Titel aus der kleinen Textdatei daneben |
+| `groesse(int $b): string` | 52 | Dateigröße lesbar |
+| `datei_senden(string $src, bool $public): never` | 54 | Ausliefern mit Teilabrufen, sonst spielt Safari keine Videos ab |
+
+## core/fassungen.php
+
+Frühere Fassungen. Je Eintrag liegen sie in <Ordner>/.fassungen/ und ziehen mit ihm um. Dort liegen auch entfernte Dateien, damit eine Wiederherstellung sie zurückholen kann.
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `fassungen_dir(array $i, string $sub = ''): string` | 7 | Verzeichnis der Fassungen eines Eintrags |
+| `fassung_inhalt(array $i): array` | 9 | Der Teil eines Eintrags, den eine Fassung festhält |
+| `fassungen(array $i): array` | 15 | Namen der Fassungen, neueste zuerst |
+| `fassung_lesen(array $i, string $name): ?array` | 21 | Eine Fassung lesen oder null |
+| `fassung_merken(array $alt): void` | 25 | Den bisherigen Stand festhalten, bevor er überschrieben wird |
+| `datei_aufheben(array $i, string $name): void` | 36 | Entfernte Datei aufheben statt löschen |
+| `datei_zurueck(array $i, string $name): bool` | 45 | Aufgehobene Datei zurückholen; true, wenn sie danach wieder da ist |
+| `admin_fassungen(array $u, array $i, bool $post): never` | 53 | Liste der Fassungen, Ansehen (?zeigen=…) und Wiederherstellen |
+
+## core/felder.php
+
+Seitentypen mit festen Feldern. Ein Theme beschreibt sie in theme.php: 'seitentypen' => ['termine' => ['titel' => 'Termine', 'felder' => [ 'termine' => ['typ' => 'liste', 'label' => 'Termine', 'felder' => ['titel' => ['typ' => 'text', 'pflicht' => true], 'datum' => 'datum']], ]]] Kurzform 'name' => 'typ'. Werte liegen als JSON im Feld "Felder" der Textdatei.
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `felder_normal(array $felder, bool $liste = true): array` | 10 | Vollständige Beschreibung: typ, label, pflicht, optionen, felder. Unbekannte Typen gelten als Text. |
+| `seitentyp(string $name, array $gesehen = []): array` | 22 | Vererbung: "seite" ist die Basis. "artikel" und eigene Typen erben ihre Felder und Blöcke ("erbt" nennt den Elterntyp). |
+| `seitentypen(): array` | 31 | Die wählbaren Seitentypen des Themes |
+| `item_typ(array $i): string` | 36 | Typ eines Eintrags |
+| `feld_wert(array $d, mixed $w, array $bilder, array $dateien = []): string\|array` | 41 | Ein Eingabewert passend zum Typ, ungültige Werte werden leer |
+| `feld_fehler(array $d, mixed $roh, string\|array $wert): string` | 64 | Warum eine Eingabe nicht übernommen werden kann, sonst ''. Nichts wird still geleert oder gekürzt. |
+| `felder_pruefen(array $schema, array $eingabe, array $alt, array $bilder, array $dateien = []): array\|string` | 73 | Prüft die Eingaben eines Seitentyps. Nicht gesendete Felder und Felder anderer Typen bleiben erhalten. Gibt die neuen Werte oder eine Fehlermeldung zurück. |
+| `eintraege(?array $item, string $name): array` | 104 | Für Themes: die Einträge einer Liste |
+| `felder_text(string $json): string` | 106 | Alle Werte als Fließtext, für die Suche |
+
+## core/frontend.php
+
+Öffentliche Seiten: Adresse auflösen und Daten bereitstellen. Das Aussehen steht in den Vorlagen (template.php).
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `frontend_route(string $path): void` | 3 | Öffentliche Seiten: Adresse auflösen und Daten bereitstellen. Das Aussehen steht in den Vorlagen (template.php). |
+| `module_dir(string $name): string` | 9 | Ordner eines Moduls: zuerst modules/ der Website (für eigene und interne Module), sonst neben dem Kern |
+| `run_modules(string $path): bool` | 13 | Fragt die Module der Reihe nach, ob sie die Adresse bedienen |
+| `show(string $type, string $slug): void` | 19 | Sichtbaren Eintrag zur Adresse ausgeben, sonst 404 |
+| `render_item(array $item): void` | 33 | Auch für die Vorschau im Admin-Bereich |
+| `published(): array` | 41 | Alle veröffentlichten Artikel |
+| `text(array $item): Html` | 46 | Text der Seite als fertiges HTML, leer wenn nichts Sichtbares darin steht |
+| `first_paragraph(array $item): Html` | 51 | Erster Absatz mit Text (Links und Fettschrift bleiben), sonst der Anfang des Textes |
+| `words(string $text, int $n): string` | 59 | Die ersten n Wörter |
+| `date_de(string $date, string $format = 'd. F Y'): string` | 64 | Datum mit deutschen Monatsnamen |
+| `cover_url(array $item, int\|string $size): ?string` | 69 | Adresse des ersten Galeriebilds oder null. Größe 400, 900, 1600 oder ein Zuschnitt aus CROPS, z. B. '1280x600' |
+| `figure(array $item, array $image, int $size = 900, string $class = ''): Html` | 78 | Bild mit Unterschrift über die Vorlage "bild" |
+| `trail(?array $item): array` | 82 | Weg von der obersten Ebene bis zur Seite. Artikel gehören zur Artikelübersicht. |
+| `menu(string $parent = '', int $levels = 9): array` | 90 | Seiten im Menü unterhalb von $parent: title, url, state (current, section oder link), children |
+| `footer_menu(): array` | 100 | Seiten der Fußzeile |
+| `menu_entry(array $m, array $trail): array` | 105 | Menüpunkt mit Zustand current, section oder link |
+| `paging(array $list, int $per): array` | 109 | Liste in Seiten teilen (?seite=2) |
+| `pager(int $page, int $pages, array $query = [], string $param = 'seite'): array` | 115 | Links zum Blättern. $query: weitere Angaben, die erhalten bleiben; $param: Name der Seitenzahl in der Adresse |
+| `text_html(array $item, string $quelle): string` | 127 | Ein Stück Editor-HTML für die Website aufbereiten: Bilder einsetzen, Links und Tabellen anpassen |
+| `body_html(array $item): string` | 142 | Inhalt einer Seite: die Blöcke, ohne gespeicherte Blöcke nur der Text |
+
+## core/html.php
+
+Erlaubnisliste für den Text aus dem Editor. Alles andere wird entfernt oder ausgepackt.
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `clean_html(string $html): string` | 15 | Filtert Editor-HTML auf die Erlaubnisliste |
+| `clean_node(DOMNode $node): void` | 28 | Prüft rekursiv Elemente und Attribute |
+
+## core/liste.php
+
+Wiederverwendbare Liste für den Admin-Bereich (Artikel, Benutzer, Module).
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `liste_kopf(string $titel, string $zahl, string $aktionen = ''): string` | 5 | Kopf über einer Liste: Titel, Anzahl und rechts Schaltflächen oder Suche |
+| `liste(array $spalten, array $zeilen, string $leer = 'Noch keine Einträge.'): string` | 12 | $spalten: Schlüssel => ['Überschrift', 'CSS-Klasse']   Klassen: bild, kuerzel (Vorspalte), leise, tun (Aktionen rechts), neben (am Handy ausgeblendet) $zeilen:  je Zeile Schlüssel => fertiges HTML, dazu 'offen' => true für die gerade bearbeitete |
+
+## core/media.php
+
+Originale liegen beim Eintrag in content/, verkleinerte Fassungen in data/cache/. Die Adressen media/… gibt es nur nach außen; jedes Bild läuft durch media_serve().
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `image_resize(string $src, string $dst, int $max): bool` | 4 | Originale liegen beim Eintrag in content/, verkleinerte Fassungen in data/cache/. Die Adressen media/… gibt es nur nach außen; jedes Bild läuft durch media_serve(). |
+| `image_crop(string $src, string $dst, int $w, int $h, int $fx, int $fy): bool` | 24 | Zuschnitt um den Fokuspunkt erzeugen |
+| `media_crop_url(string $id, array $img, string $size): string` | 38 | $img ist ein Eintrag aus $item['images'] |
+| `media_serve(string $path): never` | 43 | media/&lt;id>/name.jpg oder media/&lt;id>/_900/name.jpg |
+| `media_datei(string $id, string $file): never` | 74 | Andere Dateien liegen wie Bilder beim Eintrag. Öffentlich sind sie nur, wenn Text oder Blöcke sie verwenden. |
+| `media_url(string $id, string $file, int $size): string` | 83 | Adresse einer verkleinerten Fassung |
+| `upload_limit(): int` | 87 | Größte Datei, die der Server annimmt (php.ini) |
+| `upload_max(): int` | 92 | Größte Datei insgesamt. Über der PHP-Grenze lädt der Browser in Stücken (config.php: 'max_upload' in MB). |
+| `media_teil(string $id, array $f, string $token, int $offset, int $total, string $name): array` | 94 | Nimmt ein Stück einer großen Datei an und hängt es an. Fertig: Dateiname in 'file', sonst bisher angekommene Bytes. |
+| `media_upload(string $id, array $f): ?string` | 116 | Bilder werden neu kodiert (keine versteckten Inhalte, kein GPS), andere Dateien nach Endung und Inhalt geprüft. |
+
+## core/store.php
+
+Ablage wie bei Kirby: ein Ordner je Eintrag, Text und Bilder zusammen. content/1_unser-verein/seite.txt            Seite (Zahl = Platz im Menü) content/1_unser-verein/2_vorstand/seite.txt Unterseite content/artikel/2026/20261020_titel/        Artikel …/_drafts/…                                 Entwürfe data/content-index-v3.json ist nur ein Zwischenspeicher und jederzeit neu aufbaubar. v3 = Format des Index. Bei neuen Feldern hochzählen, dann entsteht er überall neu.
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `data_dir(string $sub = ''): string` | 9 | Ablage wie bei Kirby: ein Ordner je Eintrag, Text und Bilder zusammen.   content/1_unser-verein/seite.txt            Seite (Zahl = Platz im Menü)   content/1_unser-verein/2_vorstand/seite.txt Unterseite   content/artikel/2026/20261020_titel/        Artikel   …/_drafts/…                                 Entwürfe data/content-index-v3.json ist nur ein Zwischenspeicher und jederzeit neu aufbaubar. v3 = Format des Index. Bei neuen Feldern hochzählen, dann entsteht er überall neu. |
+| `content_dir(string $rel = ''): string` | 17 | Pfad in content/; legt den Ordner samt Zugriffssperre bei Bedarf an |
+| `write_file(string $file, string $text): void` | 23 | Atomar schreiben: erst Zwischendatei, dann umbenennen |
+| `json_read(string $file, array $default = []): array` | 32 | JSON-Datei lesen, sonst Vorgabewert |
+| `json_write(string $file, array $data): void` | 36 | JSON atomar speichern |
+| `fields_read(string $file): array` | 40 | Feldformat wie Kirby: "Name: Wert", getrennt durch ---- |
+| `fields_write(string $file, array $fields): void` | 48 | Felder im Textformat speichern ("----" im Inhalt wird maskiert) |
+| `locked(callable $fn): mixed` | 57 | Führt die Funktion unter einer exklusiven Dateisperre aus (gegen gleichzeitiges Speichern) |
+| `item_read(string $rel): ?array` | 63 | Alles über einen Eintrag steht im Ordnernamen (Platz, Entwurf) und in der Textdatei. |
+| `ensure_archive(): void` | 111 | Legt die Artikelübersicht an, falls sie fehlt (Modul Archiv) |
+| `archive_page(): ?array` | 121 | Die Seite mit Vorlage "artikel" oder null |
+| `item_get(string $id): ?array` | 123 | Eintrag samt Text und Bildern zu einer Id |
+| `item_meta(array $i): array` | 128 | Kurzfassung eines Eintrags für den Index |
+| `index_scan(string $rel, array &$all): void` | 137 | Liest einen Ordnerbaum in den Index ein |
+| `index_save(array $all): void` | 144 | Index speichern und die Suche als veraltet markieren |
+| `visible(array $meta): bool` | 149 | Öffentlich sichtbar: selbst online und alle übergeordneten Seiten auch |
+| `index_rebuild(): array` | 158 | Index vollständig aus content/ neu aufbauen |
+| `items(?string $type = null): array` | 160 | Alle Einträge aus dem Index, neueste zuerst |
+| `item_path(array $i): string` | 171 | Wohin gehört der Ordner? |
+| `item_put(array $i): void` | 183 | Eintrag speichern: Ordner anlegen oder verschieben, Textdateien und Index schreiben |
+| `item_schreiben(array $i): void` | 191 | Die eigentliche Arbeit von item_put |
+| `item_delete(string $id): void` | 238 | Eintrag in den Papierkorb content/_trash verschieben |
+| `slugify(string $t): string` | 246 | Titel zu Adressbestandteil (Umlaute ausgeschrieben) |
+| `unique_slug(string $title, array $item): string` | 251 | Artikel: eindeutig unter allen Artikeln. Seiten: eindeutig unter den Geschwistern. |
+| `children(string $parent): array` | 261 | Kinder einer Seite ('' = oberste Ebene) in Menüreihenfolge |
+| `page_path(array $m): string` | 267 | Adresse einer Seite aus den Kurznamen ihrer Elternseiten |
+| `e(?string $s): string` | 274 | HTML maskieren |
+| `not_found(): never` | 276 | Antwortet mit 404 und beendet |
+| `item_url(array $m): string` | 278 | Öffentliche Adresse eines Eintrags |
+
+## core/template.php
+
+Ausgenommen ist nur fertiges HTML: was der Kern als Html liefert oder was die Vorlage mit html(…) kennzeichnet. theme/layouts/     Seitengerüst (standard.php) theme/templates/   je Seitentyp eine Vorlage theme/snippets/    wiederverwendete Teile theme/assets/      CSS, JS, Bilder (öffentlich) theme/theme.php    Einstellungen und Daten des Themes (optional) Was im Theme der Website fehlt, kommt einzeln aus core/theme/.
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `__construct(private string $html)` | 12 | Fertiges, nicht mehr zu maskierendes HTML |
+| `__toString(): string` | 14 | Das HTML als Zeichenkette |
+| `html(string\|Html\|null $s): Html` | 17 | Kennzeichnet eine Zeichenkette als fertiges HTML |
+| `out(mixed ...$values): string` | 19 | Maskiert alles außer Html-Objekten; Ziel jeder Kurzausgabe in Vorlagen |
+| `theme_file(string $rel): ?string` | 26 | Datei aus dem Theme der Website, sonst aus core/theme, sonst aus theme/ eines aktiven Moduls |
+| `theme(): array` | 33 | Einstellungen aus theme/theme.php |
+| `template_compile(string $src, string $name): string` | 38 | Aus &lt;?= $x ?> wird &lt;?= out($x) ?>. Zeilennummern bleiben gleich, Fehlermeldungen passen also zur Vorlage. |
+| `stream_open(string $path): bool` | 56 | Liest und übersetzt eine Vorlage |
+| `stream_read(int $n): string` | 62 | Stream-Schnittstelle: lesen |
+| `stream_eof(): bool` | 64 | Stream-Schnittstelle: Ende |
+| `stream_stat(): array` | 66 | Stream-Schnittstelle: ohne Angaben |
+| `stream_set_option(): bool` | 68 | Stream-Schnittstelle: keine Optionen |
+| `template(string $rel, array $data): Html` | 73 | Vorlage mit Daten füllen |
+| `snippet(string $name, array $data = []): Html` | 83 | Teil einbinden: &lt;?= snippet('kopf') ?>. Kennt alle Daten der Seite, eigene Werte gehen vor. |
+| `layout(string $name): void` | 90 | In einer Vorlage: &lt;?php layout('breit') ?> wählt theme/layouts/breit.php statt standard.php |
+| `view(string $name, array $data = []): void` | 93 | Seite ausgeben: Daten ergänzen, Vorlage füllen, in das Layout setzen |
+| `theme_page(string $title, string $html): void` | 109 | Für Module, die fertiges HTML liefern |
+| `asset(string $file): string` | 112 | Adresse einer Datei aus theme/assets/. Die Änderungszeit verhindert veraltete Fassungen im Browser. |
+| `asset_serve(string $path): never` | 118 | Für Dateien aus core/theme/assets/. Eigene liefert der Webserver direkt aus. |
+
+## core/admin.js
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `send(url, options)` | 9 | POST an das Backend mit CSRF-Kopf |
+| `wach()` | 22 | Fragt nach, ob die Anmeldung noch gilt, und holt den aktuellen Schlüssel |
+| `el(tag, props = {}, ...kids)` | 30 | DOM-Element erzeugen |
+| `sortable(root, { item, handle, where, drop })` | 37 | Ziehen mit Maus und Finger. where(ziel, x, y) liefert 'before' \| 'after' \| 'inside'. |
+| `auswahl(select)` | 82 | Eigene Auswahllisten statt der Listen des Betriebssystems. Das &lt;select> bleibt für Wert und Formular erhalten. |
+| `pick(value)` | 102 | Auswahl übernehmen (Auswahlfeld bzw. angeklicktes Bild) |
+| `filtern(suche)` | 125 | Artikelliste: filtert beim Tippen und Auswählen, ohne die Seite neu zu laden |
+| `laden(query)` | 129 | Trefferliste nachladen, ohne die Seite zu wechseln |
+| `editor()` | 161 | Alles rund um den Editor eines Eintrags |
+| `state()` | 211 | Aktive Formate markieren und die Kontextleisten zeigen |
+| `place(bar, target)` | 228 | Kontextleiste an Tabelle oder Bild setzen |
+| `activate(n)` | 239 | In diesem Textfeld wird jetzt geschrieben |
+| `textfeld(html, ablegen)` | 246 | Ein neues Textfeld mit allem, was zum Schreiben gehört |
+| `restore()` | 272 | Gemerkte Textmarkierung wiederherstellen |
+| `closest(selector)` | 281 | Nächstes passendes Element um die Schreibmarke |
+| `blocks()` | 288 | Von der Markierung berührte Absätze |
+| `span(cls)` | 292 | Klasse auf den markierten Text legen oder wieder wegnehmen |
+| `table(cmd)` | 308 | Tabellenbefehle: Zeilen, Spalten, Kopfzeile |
+| `pick(img)` | 335 | Auswahl übernehmen (Auswahlfeld bzw. angeklicktes Bild) |
+| `command(cmd)` | 342 | Befehl der Werkzeugleiste ausführen |
+| `toggleSource()` | 377 | Zwischen Text und HTML-Quelltext wechseln |
+| `entry(label, fn, extra = '')` | 389 | Eintrag im Rechtsklick-Menü |
+| `fill(img)` | 397 | Rechtsklick-Menü füllen |
+| `rechtsklick(n, e)` | 423 | Rechtsklick in einem Textfeld |
+| `button(label, title, fn)` | 450 | Schaltfläche erzeugen |
+| `reorder(from, to)` | 452 | Galeriebild verschieben |
+| `toText(file, r)` | 458 | Galeriebild in den Text setzen |
+| `ohne(daten, file)` | 473 | Nimmt eine entfernte Datei aus allen Auswahlen |
+| `verwendet(file)` | 482 | Alle Blöcke, die eine Datei verwenden, sowie Bilder im Text |
+| `austragen(file)` | 494 | Datei aus allen Blöcken und Texten nehmen |
+| `removeImage(b)` | 501 | Bild aus der Liste, den Blöcken und dem Text entfernen |
+| `removeDatei(d)` | 509 | Andere Datei löschen (sie wandert beim Speichern in den Papierkorb) |
+| `draw()` | 519 | Dateiliste neu zeichnen, samt den Auswahlen in den Blöcken |
+| `detail(b)` | 547 | Bilddialog mit Fokuspunkt und Unterschrift |
+| `shrink(file)` | 617 | Nur sehr große Fotos im Browser verkleinern (Qualität geht vor); alles andere geht unverändert an den Server |
+| `linkFile(file, label, at)` | 633 | PDF als Link in den Text setzen: an der gemerkten Stelle, sonst als neuen Absatz am Ende |
+| `senden(blob, name, fortschritt)` | 639 | Eine Datei senden. Was nicht in eine Anfrage passt, geht in Stücken; bei Störungen wird dort weitergemacht. |
+| `upload(files, at = null)` | 667 | Dateien nacheinander hochladen |
+| `save(status)` | 699 | Eintrag als Entwurf oder online speichern |
+| `karte(daten)` | 725 | Blöcke: Karten mit Überschrift, Sortierknöpfen und den Feldern ihrer Art |
+| `schieben(b, d)` | 744 | Block eine Stelle weiter; die Knoten werden verschoben, nicht neu gebaut |
+| `ordnen()` | 753 | Knöpfe an die Reihenfolge anpassen |
+| `feld(name, d, werte, geaendert, item)` | 785 | Felder eines Seitentyps (core/felder.php). Die Werte stehen in item.felder und gehen beim Speichern mit. |
+| `dateiwahl(name, d, werte, geaendert, item)` | 804 | Vorhandene Dateien der Seite wählen oder direkt hier hochladen; sie stehen dann auch in der Dateiliste |
+| `felderZeichnen(item, geaendert)` | 840 | Alle Felder des Seitentyps unter dem Editor aufbauen |
+| `feldOderListe(name, d, ziel, geaendert, item)` | 844 | Ein Einzelfeld oder eine Liste von Einträgen |
+
+## modules/archiv/module.php
+
+Modul "Archiv": /artikel/, /artikel/JJJJ/ und /artikel/JJJJ/M/, je mit ?seite=2
+
+Keine eigenen Funktionen: siehe Kopfkommentar und [architektur.md](architektur.md).
+
+## modules/kalender/kalender.php
+
+Kalenderdatei nach RFC 5545.
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `kalender_host(): string` | 3 | Kalenderdatei nach RFC 5545. |
+| `kalender_url(string $schema = 'webcal'): string` | 5 | Adresse zum Abonnieren: webcal:// öffnet die Kalender-App, https:// dient zum Einfügen von Hand |
+| `kalender_text(string $s): string` | 7 | Sonderzeichen maskieren |
+| `kalender_zeile(string $z): string` | 9 | Zeilen auf 75 Byte umbrechen, ohne Umlaute zu zerteilen |
+| `kalender_termin(array $t, string $host): array` | 15 | Mit Uhrzeit (HH:MM) zwei Stunden ab Beginn, ohne wird es ein ganztägiger Termin |
+| `kalender_ics(array $termine, string $name, string $host): string` | 28 | Die ganze Datei |
+
+## modules/kalender/module.php
+
+Modul "Kalender": /termine.ics zum Abonnieren. Die Termine liefert das Theme: theme()['termine'] ist eine Funktion, die je Termin titel, datum (JJJJ-MM-TT), zeit (HH:MM), ort und hinweis zurückgibt.
+
+Keine eigenen Funktionen: siehe Kopfkommentar und [architektur.md](architektur.md).
+
+## modules/statistik/admin.php
+
+Keine eigenen Funktionen: siehe Kopfkommentar und [architektur.md](architektur.md).
+
+## modules/statistik/module.php
+
+Modul "Statistik": zählt Aufrufe und Besucher öffentlicher Seiten. Ohne Cookies, IP-Adressen werden nicht gespeichert. In config.php als erstes Modul eintragen.
+
+Keine eigenen Funktionen: siehe Kopfkommentar und [architektur.md](architektur.md).
+
+## modules/statistik/statistik.php
+
+Zählt einen Seitenaufruf nach Ausgabe der Seite
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `statistik_zaehlen(string $path): void` | 3 | Zählt einen Seitenaufruf nach Ausgabe der Seite |
+| `statistik_tage(int $tage): array` | 37 | Tageswerte der letzten $tage Tage, älteste zuerst, Lücken mit Nullen |
+| `statistik_diagramm(array $werte): string` | 47 | Säulendiagramm als SVG: $werte = [Beschriftung => [Aufrufe, Besucher]] |
+
+## modules/suche/module.php
+
+Modul "Suche": /suche?q=…&s=2 In config.php vor anderen Modulen eintragen, damit suche_formular() auch auf deren Seiten verfügbar ist.
+
+Keine eigenen Funktionen: siehe Kopfkommentar und [architektur.md](architektur.md).
+
+## modules/suche/suche.php
+
+Volltextsuche für Besucher. Schnittstelle fürs Theme: suche() liefert Daten, suche_formular() das Formular.  data/suche-index.php: je veröffentlichtem Eintrag eine Zeile "id TAB Stand TAB Titel TAB Text" (normalisiert). data/suche.stand:     "ok" = Index aktuell. index_save() im Kern löscht die Datei bei jedem Speichern, Löschen und Neuaufbau; die nächste Suche gleicht dann nur die geänderten Einträge ab.
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `suche_norm(string $s): string` | 9 | Klein, Umlaute ausgeschrieben, ohne Akzente und Satzzeichen: " wort wort " |
+| `suche_text(string $html): string` | 17 | HTML aus dem Editor zu reinem Text |
+| `suche_inhalt(string $datei): string` | 25 | Text samt den Werten der Seitentyp-Felder |
+| `suche_datei(array $m): string` | 30 | Pfad der Textdatei zu einem Eintrag des Index |
+| `suche_sichtbar(): array` | 33 | Was Besucher sehen dürfen: online, bei Seiten auch alle übergeordneten |
+| `suche_index(): string` | 43 | Liefert den Pfad der aktuellen Indexdatei, gleicht sie bei Bedarf ab |
+| `suche_woerter(string $q): array` | 73 | Suchwörter (normalisiert). Kurze Wörter zählen nur am Wortanfang, einzelne Buchstaben gar nicht. |
+| `suche_nadel(string $w): string` | 78 | Kurze Wörter nur am Wortanfang suchen |
+| `suche_punkte(string $titel, string $text, array $woerter): int` | 81 | Punkte je Eintrag; 0 = nicht alle Wörter gefunden |
+| `suche_muster(array $woerter): string` | 97 | Muster, das im Originaltext dieselben Stellen findet wie die normalisierte Suche |
+| `suche_markiert(string $text, string $muster): string` | 108 | Escapt und markiert in einem Schritt: ungerade Teile sind die Treffer |
+| `suche_ausschnitt(string $text, string $muster, int $laenge = 220): string` | 115 | Ausschnitt um die Stelle mit den meisten verschiedenen Suchwörtern |
+| `suche(string $q, int $seite = 1, int $je = 10): array` | 134 | Die Suche. Alle *_html-Felder sind fertig escapt, alle anderen Felder sind Rohtext. |
+| `suche_formular(string $q = ''): string` | 166 | Suchformular als HTML |
+| `suche_html(array $r): string` | 173 | Standarddarstellung. Ein Theme ersetzt sie durch eine eigene Funktion theme_suche(array $r). |

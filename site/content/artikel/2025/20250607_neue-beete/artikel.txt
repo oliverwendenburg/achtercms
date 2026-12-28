@@ -1,0 +1,23 @@
+Title: Neue Hochbeete sind fertig
+
+----
+
+Id: beispiel-neue-beete
+
+----
+
+Date: 2025-06-07 10:00
+
+----
+
+Version: 1
+
+----
+
+Published: 1
+
+----
+
+Text:
+
+<p>Sechs Hochbeete aus Lärchenholz stehen jetzt neben dem Vereinsheim.</p>

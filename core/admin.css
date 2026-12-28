@@ -1,0 +1,441 @@
+@layer basis, gerüst, editor;
+@layer basis {
+    :root { --frisch: #ebeae7; --akzent: #1f6fbd; --primaer: #37352f; --tinte: #37352f; --leise: #6b6963; --linie: #e9e9e7; --flaeche: #fff; --hauch: #f7f6f3; --gruen: #1f6fbd; --gelb: #d3d1cb; --gut: #35734f; --warn: #8a5a12; --fehler: #b8392f; --gruen-dunkel: #195c9d; --orange: #f5e0c3; --r: 5px; --kopf: 3.25rem; --aktionen: 3.65rem; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--flaeche); color: var(--tinte); font: 15px/1.5 system-ui, sans-serif; }
+    a { color: var(--akzent); text-decoration: none; } a:hover { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+    h1 { font-size: 1.5rem; margin: 0; letter-spacing: -.01em; } h1 small { color: var(--leise); font-weight: 400; }
+    h2, h3 { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--leise); margin: 0 0 .6rem; }
+    input, select, textarea { font: inherit; width: 100%; padding: .5rem .6rem; border: 1px solid var(--linie); border-radius: var(--r); background: var(--flaeche); color: inherit; }
+    :is(input, select, textarea, button, .knopf, a, .textblock):focus-visible { outline: 2px solid var(--akzent); outline-offset: 1px; }
+    button, .knopf { display: inline-block; font: inherit; font-weight: 500; padding: .45rem .85rem; border: 1px solid var(--linie); border-radius: var(--r); background: var(--flaeche); color: var(--tinte); cursor: pointer; text-align: center; }
+    button:hover, .knopf:hover { border-color: var(--akzent); color: var(--akzent); }
+    button.haupt, a.knopf.haupt { background: var(--tinte); border-color: var(--tinte); color: #fff; font-weight: 700; }
+    button.haupt:hover { filter: brightness(1.6); color: #fff; }
+    button.gefahr { border-color: var(--fehler); color: var(--fehler); font-weight: 700; }
+    button.gefahr:hover { background: var(--fehler); border-color: var(--fehler); color: #fff; }
+    button.gefahr:disabled { opacity: .45; cursor: default; background: none; color: var(--fehler); }
+    .loeschzone { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--linie); }
+    .loeschzone p { margin: 0; }
+    button.link { border: 0; background: none; padding: .3rem 0; color: var(--akzent); }
+    button.link.fehler, .fehler { color: var(--fehler); }
+    .breit { display: block; width: 100%; }
+    label { display: block; margin: 0 0 .8rem; font-weight: 600; }
+    label > input, label > select { font-weight: 400; margin-top: .25rem; }
+    .haken { font-weight: 400; display: flex; gap: .45rem; align-items: center; } .haken input { width: auto; margin: 0; accent-color: var(--akzent); }
+    .leise, .hinweis { color: var(--leise); font-size: .85rem; }
+}
+@layer gerüst {
+    .kopf { position: sticky; top: 0; z-index: 10; height: var(--kopf); display: flex; align-items: center; gap: .8rem; padding: 0 1rem; background: var(--tinte); color: #fff; border-bottom: 1px solid var(--tinte); }
+    .kopf a, .kopf button.link { color: #fff; }
+    .marke { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .marke img { vertical-align: middle; margin-right: .4rem; } .marke b { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; margin-right: .4rem; background: var(--akzent); }
+    .kopf nav { margin-left: auto; display: flex; gap: 1.2rem; align-items: center; white-space: nowrap; } .kopf form { margin: 0; } .wer { opacity: .65; }
+    #menue { display: none; background: none; border: 0; color: #fff; font-size: 1.2rem; padding: .2rem .4rem; }
+    .rahmen { display: grid; grid-template-columns: 17rem minmax(0, 1fr); min-height: calc(100vh - var(--kopf)); }
+    .seitenleiste { background: var(--hauch); border-right: 1px solid var(--linie); padding: 1rem; position: sticky; top: var(--kopf); height: calc(100vh - var(--kopf)); overflow: auto; }
+    .seitenleiste h3 { margin: 1.4rem 0 .4rem; }
+    .eintrag { display: block; padding: .4rem .6rem; margin-top: .5rem; color: var(--tinte); border-left: 3px solid transparent; }
+    a[aria-current] { background: var(--frisch); border-left-color: var(--tinte) !important; color: var(--akzent); font-weight: 600; }
+    #baum ul { list-style: none; margin: 0; padding: 0; } #baum ul ul { margin-left: .7rem; padding-left: .5rem; border-left: 1px solid var(--linie); }
+    .zeile { display: flex; align-items: center; gap: .25rem; }
+    .zeile a { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: .3rem .4rem; color: var(--tinte); border-left: 3px solid transparent; }
+    .zeile form { margin: 0; } .zeile button { border: 0; background: none; padding: 0 .3rem; color: var(--leise); }
+    .griff { cursor: grab; color: var(--leise); touch-action: none; user-select: none; padding: 0 .2rem; }
+    .marker { font-style: normal; font-size: .68rem; color: var(--warn); white-space: nowrap; } .marker.aus { color: var(--leise); } .marker.typ { color: var(--akzent); }
+    #baum > ul { margin-top: 1rem; } li.bereich > .zeile { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--leise); padding: .25rem .2rem; border-bottom: 1px solid var(--linie); }
+    li.zieht > .zeile { opacity: .4; }
+    li[data-drop=before] > .zeile { box-shadow: inset 0 4px var(--tinte); }
+    li[data-drop=after] > .zeile { box-shadow: inset 0 -4px var(--tinte); }
+    li[data-drop=inside] > .zeile { background: var(--frisch); outline: 2px solid var(--tinte); }
+    main { padding: 1.2rem 1.5rem 3rem; min-width: 0; }
+    /* Liste (core/liste.php) */
+    .listen-aktionen { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin-left: auto; }
+    .daten { width: 100%; border-collapse: collapse; border-top: 2px solid var(--tinte); margin-bottom: 1rem; }
+    .daten th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--leise); padding: .45rem .6rem; border-bottom: 1px solid var(--linie); }
+    .daten td { padding: .5rem .6rem; border-bottom: 1px solid var(--linie); vertical-align: middle; }
+    .daten tbody tr:hover, .daten tr.offen { background: var(--hauch); }
+    .daten td a { color: var(--tinte); font-weight: 600; } .daten td.leise { white-space: nowrap; }
+    .daten .bild { width: 5rem; padding-left: 0; } .daten .bild img { display: block; width: 4.4rem; height: 2.9rem; object-fit: cover; }
+    .daten .kuerzel { width: 2.6rem; padding-left: 0; } .daten .kuerzel span { display: grid; place-items: center; width: 2rem; height: 2rem; background: var(--primaer); color: #fff; font-weight: 700; }
+    .daten .tun { text-align: right; white-space: nowrap; } .daten .tun form { display: inline; margin-left: 1rem; }
+    .titelzeile { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .suche { display: flex; gap: .4rem; } .suche input { width: 18rem; max-width: 45vw; } .suche select { width: auto; }
+    .status { display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: .15rem .45rem; color: #fff; }
+    .status.online { background: var(--gut); } .status.entwurf { background: var(--warn); }
+    .blaettern { display: flex; gap: 1rem; align-items: center; justify-content: center; margin-top: 1rem; }
+    .zweier { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.2rem; align-items: start; margin-top: 1.2rem; }
+    .karte { border: 1px solid var(--linie); border-top: 3px solid var(--akzent); padding: 1rem; margin: 0; }
+    .gast { padding: 1rem; } .schmal { max-width: 22rem; margin: 12vh auto; } .gast h1 { margin-bottom: 1rem; }
+}
+@layer editor {
+    .aktionen { position: sticky; top: var(--kopf); z-index: 6; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: -1.2rem -1.5rem 1rem; padding: 0 1.5rem; min-height: var(--aktionen); background: var(--flaeche); border-bottom: 1px solid var(--linie); }
+    #meldung { flex: 1; color: var(--leise); }
+    .spalten { display: grid; grid-template-columns: minmax(0, 1fr) clamp(19rem, 30%, 32rem); gap: 1.5rem; align-items: start; }
+    .titel { font-size: 1.6rem; font-weight: 700; border: 0; border-bottom: 2px solid var(--tinte); padding: .3rem 0; margin-bottom: 1rem; }
+    /* Die Leiste klebt nur, solange das Textfeld zu sehen ist: sie ist in .textfeld eingesperrt */
+    .textfeld { border: 1px solid var(--linie); }
+    .textfeld { position: relative; }
+    .werkzeuge { position: sticky; top: calc(var(--kopf) + var(--aktionen)); z-index: 5; display: flex; flex-wrap: wrap; row-gap: 2px; background: var(--flaeche); border-bottom: 2px solid var(--tinte); padding: 4px; }
+    .gruppe { display: flex; align-items: center; padding: 0 3px; border-right: 1px solid var(--linie); } .gruppe:last-child { border: 0; margin-left: auto; }
+    :is(.werkzeuge, .kontext) :is(button, summary) { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 5px; border: 0; background: none; color: var(--tinte); cursor: pointer; }
+    :is(.werkzeuge, .kontext) :is(button, summary):hover { background: var(--hauch); color: var(--akzent); }
+    .werkzeuge button[aria-pressed=true] { background: var(--tinte); color: #fff; }
+    .werkzeuge button:disabled { opacity: .3; cursor: default; }
+    .klapp { position: relative; } .klapp summary { list-style: none; gap: 1px; } .klapp summary::-webkit-details-marker { display: none; }
+    .klapp summary::after { content: '▾'; font-size: .65rem; }
+    .klapp > div { position: absolute; z-index: 8; top: 100%; left: 0; display: grid; min-width: 14rem; background: var(--flaeche); border: 1px solid var(--tinte); box-shadow: 0 8px 24px #11111133; }
+    .klapp > div button { justify-content: flex-start; padding: 0 .8rem; white-space: nowrap; }
+    .kontext { position: absolute; z-index: 4; display: flex; align-items: center; padding: 2px; background: var(--tinte); box-shadow: 0 6px 18px #11111140; }
+    .kontext[hidden] { display: none; }
+    .kontext :is(button, button:hover) { color: #fff; } .kontext button:hover { background: var(--frisch); color: var(--tinte); }
+    .kontext hr { width: 1px; height: 20px; margin: 0 3px; border: 0; background: #ffffff40; }
+    .auswahl { position: relative; display: block; font-weight: 400; }
+    label > .auswahl { margin-top: .25rem; }
+    .auswahl > button.wahl { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .8rem; padding: .5rem .6rem; font-weight: 400; text-align: left; white-space: nowrap; }
+    .auswahl > button.wahl::after { content: ''; flex: none; width: .45rem; height: .45rem; border: solid var(--akzent); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+    .auswahl > .liste { position: absolute; z-index: 20; top: calc(100% + 2px); left: 0; min-width: 100%; max-height: 18rem; overflow-y: auto; display: grid; background: var(--flaeche); border: 1px solid var(--tinte); box-shadow: 0 8px 24px #11111133; }
+    .auswahl > .liste[hidden] { display: none; }
+    .auswahl > .liste.oben { top: auto; bottom: calc(100% + 2px); }
+    .auswahl > .liste button { display: block; height: auto; padding: .45rem .7rem; border: 0; text-align: left; white-space: pre; font-weight: 400; justify-content: flex-start; }
+    .auswahl > .liste button:is(:hover, :focus-visible) { background: var(--hauch); color: var(--akzent); }
+    .auswahl > .liste button[aria-selected=true] { background: var(--frisch); color: var(--tinte); font-weight: 600; }
+    .werkzeuge .auswahl > button.wahl { min-width: 12rem; height: 30px; padding: 0 .6rem; background: var(--hauch); font-size: .9rem; justify-content: space-between; }
+    .werkzeuge .auswahl > .liste button { font-size: .9rem; min-height: 30px; }
+    .suche .auswahl { display: inline-block; }
+    .textblock, #quelle { min-height: 8rem; width: 100%; padding: .6rem 1.1rem; border: 0; font-size: 1rem; line-height: 1.65; overflow-x: auto; }
+    .textblock { display: flow-root; } #quelle { font: .85rem/1.5 ui-monospace, monospace; }
+    .textblock h2 { font-size: 1.35rem; text-transform: none; letter-spacing: 0; color: var(--tinte); margin: 1rem 0 .5rem; }
+    .textblock h3 { font-size: 1.1rem; text-transform: none; letter-spacing: 0; color: var(--tinte); margin: 1rem 0 .5rem; }
+    .textblock blockquote { margin-left: 0; padding-left: 1rem; border-left: 4px solid var(--tinte); }
+    .textblock .mitte { text-align: center; } .textblock .ende { text-align: right; } .textblock .block { text-align: justify; }
+    .rot { color: #df0b25; } .textblock .klein { font-size: .85em; } .textblock .gross { font-size: 1.25em; }
+    .textblock img { max-width: 45%; height: auto; vertical-align: top; margin: .3rem; cursor: pointer; }
+    .textblock img.links { float: left; margin-right: 1rem; } .textblock img.rechts { float: right; margin-left: 1rem; } .textblock img.mitte { display: block; margin-inline: auto; }
+    .textblock img.gewaehlt { outline: 3px solid var(--warn); }
+    .textblock table { border-collapse: collapse; margin: .5rem 0; } .textblock th { background: var(--hauch); font-weight: 700; }
+    .textblock td, .textblock th { border: 1px dashed #aaa; padding: .25rem .5rem; min-width: 3rem; vertical-align: top; }
+    .rand section { border-top: 2px solid var(--tinte); padding: .7rem 0 1.2rem; }
+    .rand section.ueber { background: var(--frisch); outline: 2px dashed var(--tinte); }
+    #bilder { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .6rem; }
+    #bilder figure { margin: 0; border: 1px solid var(--linie); }
+    #bilder img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; cursor: grab; touch-action: none; user-select: none; }
+    #bilder textarea { display: block; border: 0; border-bottom: 1px solid var(--linie); font-size: .85rem; resize: vertical; }
+    #bilder div { display: flex; justify-content: space-between; } #bilder button { border: 0; font-size: .85rem; }
+    #bilder figure.zieht { opacity: .4; }
+    #bilder figure[data-drop=before] { box-shadow: -5px 0 var(--tinte); } #bilder figure[data-drop=after] { box-shadow: 5px 0 var(--tinte); }
+}
+    .kopf { background: var(--primaer); border-bottom: 3px solid var(--gelb); }
+    button.haupt, a.knopf.haupt { background: var(--gruen); border-color: var(--gruen); color: #fff; }
+    button.haupt:hover, a.knopf.haupt:hover { background: var(--gruen-dunkel); color: #fff; filter: none; }
+    .status.entwurf { background: var(--orange); color: var(--tinte); }
+    a[aria-current] { border-left-color: var(--primaer) !important; }
+    .werkzeuge button[aria-pressed=true], .kontext { background: var(--primaer); }
+    .kontext button:hover, .kontext button[aria-pressed=true] { background: var(--gelb); color: var(--tinte); }
+    li[data-drop=before] > .zeile { box-shadow: inset 0 4px var(--gelb); } li[data-drop=after] > .zeile { box-shadow: inset 0 -4px var(--gelb); }
+    li[data-drop=inside] > .zeile { background: var(--gelb); }
+    .rolle { font-style: normal; font-size: .75rem; font-weight: 700; padding: .15rem .45rem; background: var(--frisch); } .rolle.admin { background: var(--primaer); color: #fff; }
+    .karte.konto { max-width: 26rem; margin-bottom: 1.5rem; } .knoepfe { display: flex; gap: .5rem; }
+    @media (max-width: 40rem) { .daten .neben, .daten .bild { display: none; } }
+    @media (max-width: 68rem) { .spalten { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 48rem) {
+    .rahmen { grid-template-columns: minmax(0, 1fr); }
+    #menue { display: block; }
+    .seitenleiste { display: none; position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--tinte); }
+    body.offen .seitenleiste { display: block; }
+    main { padding: 1rem .8rem 3rem; } .wer { display: none; }
+    .aktionen { position: static; margin: -1rem -.8rem 1rem; padding: .6rem .8rem; }
+    #meldung { flex-basis: 40%; }
+    .werkzeuge { top: var(--kopf); }
+    .gruppe:last-child { margin-left: 0; }
+    .klapp { position: static; } .klapp > div { left: 4px; top: auto; }
+}
+
+/* Ein Aussehen für alle Knöpfe, egal ob <button>, <a> oder <label> */
+@layer editor {
+    main :is(button, .knopf):not(.link), .seitenleiste button.breit { display: inline-flex; align-items: center; justify-content: center; min-height: 2.4rem; font-weight: 600; line-height: 1.2; }
+    :is(.werkzeuge, .kontext) :is(button, summary) { min-height: 30px; }
+    .auswahl > .liste button { min-height: 0; }
+    .auswahl > button.wahl { font-weight: 400 !important; justify-content: space-between !important; }
+    main .auswahl > .liste button { justify-content: flex-start; font-weight: 400; }
+    a.knopf:hover, .eintrag:hover { text-decoration: none; }
+    button.klein, main button.klein:not(.link) { min-height: 2rem; padding: .2rem .6rem; font-size: .85rem; }
+    .kopf :is(a, button.link):hover { text-decoration: underline; text-decoration-thickness: 2px; color: #fff; }
+}
+@layer editor { main a.knopf.klein { min-height: 2rem; padding: .2rem .6rem; font-size: .85rem; color: var(--tinte); } main a.knopf.klein:hover { color: var(--akzent); } }
+
+/* Gestaltung: ruhig und flach, an Notion angelehnt */
+:root:root {
+    .kopf { background: #fff; color: var(--tinte); border-bottom: 1px solid var(--linie); }
+    .kopf a, .kopf button.link, #menue, .kopf a:hover, .kopf button.link:hover { color: var(--tinte); }
+    h2, h3, li.bereich > .zeile, .daten th { text-transform: none; letter-spacing: 0; font-size: .82rem; font-weight: 600; }
+    li.bereich > .zeile { border-bottom: 0; }
+    .eintrag, .zeile a { border-left: 0; border-radius: var(--r); }
+    a[aria-current] { color: var(--tinte); }
+    .karte { border-top: 1px solid var(--linie); border-radius: 8px; }
+    .daten, .rand section { border-top: 1px solid var(--linie); }
+    .status, .rolle { border-radius: 4px; }
+    .status.entwurf { color: var(--tinte); }
+    .daten .kuerzel span { border-radius: 50%; }
+    .kontext { background: #37352f; }
+    .kontext button:hover, .kontext button[aria-pressed=true] { background: #fff; color: var(--tinte); }
+    .werkzeuge button[aria-pressed=true] { background: var(--frisch); color: var(--tinte); }
+    button.haupt, a.knopf.haupt { font-weight: 600; }
+}
+
+/* Rechtsklick-Menü im Editor */
+@layer editor {
+    .rechtsklick { position: fixed; z-index: 30; width: 16rem; max-height: calc(100vh - 8px); overflow: auto; padding: .3rem 0; background: var(--flaeche); border: 1px solid var(--leise); border-radius: var(--r); box-shadow: 0 8px 24px #0003; }
+    .rechtsklick section + section { border-top: 1px solid var(--linie); margin-top: .3rem; padding-top: .3rem; }
+    .rechtsklick h3 { margin: .3rem .8rem .1rem; }
+    .rechtsklick > section > button { display: flex; width: 100%; justify-content: space-between; gap: 1rem; padding: .25rem .8rem; border: 0; background: none; border-radius: 0; font-weight: 400; text-align: left; }
+    .rechtsklick > section > button:is(:hover, :focus-visible) { background: var(--hauch); color: var(--akzent); }
+    .rechtsklick small { color: var(--leise); }
+    .auswahlbilder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: .3rem .8rem; max-height: 9.5rem; overflow: auto; }
+    .auswahlbilder button { padding: 0; border: 1px solid var(--linie); }
+    .auswahlbilder img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+}
+@layer editor { main button:not(.gefahr):disabled { opacity: .45; cursor: default; color: var(--leise); border-color: var(--linie); } }
+
+/* Kontrast und Einheitlichkeit. Bewusst ohne @layer. */
+:root:root {
+    --akzent: #1b6ec2; --gruen: #1b6ec2; --gruen-dunkel: #165a9f;
+    --hauch: #f7f7f5; --frisch: #ebebe9; --schwebe: #efefed;
+    --rand: #8a8780; --knopf: #c4c2bc; --r: 6px;
+}
+:root:root {
+    input, select, textarea, .auswahl > button.wahl { border-color: var(--rand); }
+    .textfeld { border: 1px solid var(--rand); border-radius: var(--r); }
+    .textfeld:has(.textblock:focus, #quelle:focus) { border-color: var(--akzent); box-shadow: 0 0 0 1px var(--akzent); }
+    .textblock:focus-visible, #quelle:focus-visible { outline: 0; }
+    .textblock, #quelle { border-radius: 0 0 5px 5px; }
+    .textblock :is(td, th) { border: 1px solid var(--rand); }
+}
+:root:root {
+    .textblock h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+    .textblock h3 { font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
+}
+@media (min-width: 68.01rem) {
+    :root:root {
+        main:has(.spalten) { padding-bottom: 0; }
+        .spalten { align-items: stretch; min-height: calc(100vh - var(--kopf) - var(--aktionen)); }
+        .aktionen { margin-bottom: 0; }
+        .schreiben { padding: 1rem 0 1.5rem; }
+        .rand { margin-right: -1.5rem; padding: .5rem 1.5rem 1.5rem; background: var(--hauch); border-left: 1px solid var(--linie); }
+        .loeschzone { margin: 0 -1.5rem; padding: 1rem 1.5rem; }
+    }
+}
+:root:root {
+    .rand section:first-child { border-top: 0; }
+    .werkzeuge { background: var(--hauch); border-bottom: 1px solid var(--knopf); border-radius: 5px 5px 0 0; padding: 5px; gap: 2px 8px; }
+    .gruppe { border-right: 0; padding: 0; }
+    main :is(.werkzeuge, .kontext) :is(button, summary) { min-height: 30px; }
+    .werkzeuge .auswahl > button.wahl { background: #fff; border: 1px solid var(--rand); }
+    :is(.werkzeuge, .kontext) :is(button, summary) { border-radius: 4px; }
+    .werkzeuge :is(button, summary):hover { background: #e4e3df; color: var(--tinte); }
+    .werkzeuge button[aria-pressed=true] { background: #dbe9f8; color: #165a9f; box-shadow: inset 0 0 0 1px var(--akzent); }
+}
+:root:root {
+    .titel { font-size: 1.875rem; line-height: 1.25; letter-spacing: -.01em; border-bottom: 1px solid var(--rand); border-radius: 0; }
+    .titel:focus-visible { outline: 0; border-bottom-color: var(--akzent); box-shadow: 0 1px var(--akzent); }
+    .titel::placeholder { color: var(--leise); opacity: 1; }
+}
+:root:root {
+    :where(main, .seitenleiste) :is(button, .knopf):where(:not(.haupt, .gefahr, .link, .wahl)) { border-color: var(--knopf); font-weight: 500; }
+    :where(main, .seitenleiste) :is(button, .knopf):where(:not(.haupt, .gefahr, .link, .wahl, :disabled)):hover { background: var(--schwebe); border-color: var(--knopf); color: var(--tinte); }
+    main button:disabled:not(.gefahr) { color: var(--leise); opacity: .55; cursor: default; }
+    .werkzeuge button:disabled { opacity: .4; }
+    :is(button, a.knopf).haupt:hover { border-color: var(--gruen-dunkel); }
+    button.gefahr { font-weight: 500; }
+    button.gefahr:hover:enabled { background: #ffe2dd; color: #8a2a20; border-color: var(--fehler); }
+}
+:root:root {
+    .klapp > div, .auswahl > .liste, .rechtsklick { padding: 4px; border: 1px solid var(--knopf); border-radius: var(--r); box-shadow: 0 6px 20px #0f0f0f29; }
+    .kontext { border-radius: var(--r); }
+    .auswahl > .liste button, .klapp > div button { border-radius: 4px; }
+    .klapp > div button { justify-content: flex-start; font-weight: 400; }
+}
+:root:root {
+    .status { text-transform: none; letter-spacing: 0; font-size: .8rem; font-weight: 600; }
+    .status.online { background: #dbeddb; color: #1c5b32; }
+    .status.entwurf { background: #fdecc8; color: #6b4a00; }
+}
+:root:root {
+    li[data-drop=before] > .zeile { box-shadow: inset 0 3px var(--akzent); }
+    li[data-drop=after] > .zeile { box-shadow: inset 0 -3px var(--akzent); }
+    li[data-drop=inside] > .zeile { background: #dbe9f8; outline-color: var(--akzent); }
+    .wer { opacity: 1; color: var(--leise); }
+}
+
+/* Seitenleiste des Editors: klare Ebenen (Abschnitt → Feld → Bild) */
+:root:root .rand > section:nth-child(n) { background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--r); padding: 0 .8rem .8rem; margin-bottom: 1rem; }
+:root:root .rand > section > h2 { margin: 0 -.8rem .8rem; padding: .55rem .8rem; border-bottom: 1px solid var(--linie); background: var(--frisch); color: var(--tinte); font-size: .9rem; font-weight: 700; text-transform: none; letter-spacing: 0; }
+:root:root .rand > section.ueber { background: var(--frisch); outline: 2px dashed var(--tinte); }
+.rand label { font-size: .8rem; font-weight: 600; color: var(--leise); } .rand label :is(input, select, .auswahl) { color: var(--tinte); font-size: .95rem; font-weight: 400; }
+.rand label.knopf, .rand label.haken { font-size: .9rem; color: var(--tinte); }
+:root:root #bilder { grid-template-columns: minmax(0, 1fr); gap: 0; }
+:root:root #bilder figure { display: grid; grid-template-columns: 6rem minmax(0, 1fr); column-gap: .7rem; padding: .7rem 0; border: 0; border-top: 1px solid var(--linie); }
+:root:root #bilder figure > img { grid-row: span 2; width: 6rem; height: 6rem; aspect-ratio: 1; }
+:root:root #bilder .unterschrift { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; align-self: start; min-height: 0; padding: 0; border: 0; background: none; text-align: left; font-size: .85rem; font-weight: 400; line-height: 1.4; color: var(--tinte); }
+:root:root #bilder .unterschrift.leer { color: var(--leise); font-style: italic; }
+:root:root #bilder figure > div { justify-content: flex-start; gap: .2rem; align-self: end; }
+:root:root #bilder figure > div button { min-height: 1.8rem; padding: 0 .4rem; font-size: .8rem; }
+:root:root #bilder figure > div button:last-child { margin-left: auto; }
+:root:root #bilder figure[data-drop=before] { box-shadow: 0 -4px var(--akzent); } :root:root #bilder figure[data-drop=after] { box-shadow: 0 4px var(--akzent); }
+/* Einzelbild */
+.bilddialog { width: min(68rem, 96vw); max-height: 94vh; padding: 0; border: 1px solid var(--leise); border-radius: var(--r); background: var(--flaeche); color: var(--tinte); }
+.bilddialog::backdrop { background: #0009; }
+.bilddialog header, .bilddialog footer { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .7rem 1rem; border-bottom: 1px solid var(--linie); }
+.bilddialog header b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24rem; } .bilddialog header small { margin-right: auto; color: var(--leise); }
+.bilddialog footer { border: 0; border-top: 1px solid var(--linie); justify-content: flex-end; } .bilddialog footer button:first-child { margin-right: auto; }
+.bilddialog .inhalt { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.2rem; padding: 1rem; }
+.bilddialog p { margin: .5rem 0 0; font-size: .85rem; color: var(--leise); }
+.buehne { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; }
+.buehne img { display: block; max-width: 100%; max-height: 62vh; cursor: crosshair; }
+.marke-fokus { position: absolute; width: 1.6rem; height: 1.6rem; margin: -.8rem 0 0 -.8rem; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px #000a, inset 0 0 0 2px #000a; pointer-events: none; }
+.bilddialog textarea { display: block; margin-top: .3rem; font-size: 1rem; font-weight: 400; resize: vertical; }
+.zuschnitte { display: flex; gap: .6rem; align-items: flex-end; margin: 1rem 0; }
+.zuschnitte figure { margin: 0; flex: 1; min-width: 0; font-size: .75rem; color: var(--leise); }
+.zuschnitte img { display: block; width: 100%; object-fit: cover; border: 1px solid var(--linie); }
+@media (max-width: 48rem) { .bilddialog .inhalt { grid-template-columns: minmax(0, 1fr); } }
+:root:root #bilder figure > div button { white-space: nowrap; }
+
+/* Ebenen im Backend. Bewusst ohne @layer, muss am Ende stehen.
+   E0 Rahmen (Kopfzeile + Seitenbaum) · E1 Seitenkopf · E2 Inhalt · E3 Seitenleiste rechts mit Karten */
+:root:root { --rahmen: #edece9; --aktiv: #d9d7d2; --trenn: #d3d1cb; --leise: #63615b; }
+
+/* E0 Rahmen: Kopfzeile und Seitenbaum sind eine zusammenhängende graue Fläche */
+:root:root {
+    .kopf { background: var(--rahmen); border-bottom-color: var(--trenn); }
+    .kopf nav :is(a, button.link) { font-weight: 500; }
+    .seitenleiste { background: var(--rahmen); border-right-color: var(--trenn); }
+    #baum ul ul { border-left-color: var(--trenn); }
+    li.bereich > .zeile, .seitenleiste h3 { padding: 0 .4rem; margin: 0 0 .25rem; font-size: .8rem; font-weight: 600; color: var(--leise); }
+    .seitenleiste h3 { margin-top: 1.5rem; }
+    #baum + form { margin-top: 1rem; }
+    .eintrag { margin-top: 0; padding: .3rem .4rem; }
+    .griff, .zeile button { color: #85827b; }
+    .zeile:hover :is(.griff, button) { color: var(--tinte); }
+    :is(.zeile a, .eintrag):hover { background: #e3e1dd; text-decoration: none; }
+    .seitenleiste a[aria-current] { background: var(--aktiv); color: var(--tinte); }
+    .marker { font-size: .75rem; } .marker.typ { color: var(--leise); }
+}
+/* Nur ein blauer Knopf je Ansicht: hat der Inhalt einen, tritt „Neuer Artikel“ zurück */
+:root:root body:has(main .haupt) .seitenleiste button.haupt { background: var(--flaeche); border-color: var(--knopf); color: var(--tinte); font-weight: 500; }
+:root:root body:has(main .haupt) .seitenleiste button.haupt:hover { background: var(--schwebe); }
+
+/* E1 Seitenkopf: Liste und Editor bekommen dieselbe weiße Leiste */
+:root:root {
+    .aktionen, .titelzeile { background: var(--flaeche); border-bottom: 1px solid var(--trenn); }
+    .titelzeile { position: sticky; top: var(--kopf); z-index: 6; margin: -1.2rem -1.5rem 1rem; padding: .5rem 1.5rem; min-height: var(--aktionen); gap: .5rem 1rem; }
+    .titelzeile + .daten { border-top: 0; }
+    .listen-aktionen { gap: .5rem; } .suche { align-items: stretch; }
+    .suche :is(input, select, button, .auswahl > button.wahl) { height: 2.4rem; min-height: 0; }
+    #meldung { font-size: .9rem; font-weight: 500; color: var(--tinte); }
+}
+
+/* E3 Seitenleiste rechts: heller als der Rahmen, weiße Karten darauf */
+:root:root .rand > section:nth-child(n) { border-color: var(--trenn); }
+:root:root .rand > section > h2 { background: var(--hauch); border-bottom-color: var(--trenn); border-radius: 5px 5px 0 0; font-size: .95rem; font-weight: 600; }
+:root:root .rand > section > :last-child { margin-bottom: 0; }
+:root:root .rand label.haken { font-weight: 400; }
+:root:root .rand .auswahl > .liste { width: 100%; grid-template-columns: minmax(0, 1fr); }
+:root:root .rand .auswahl > .liste button { display: block; overflow: hidden; text-overflow: ellipsis; }
+:root:root #bilder figure { grid-template-columns: 4.5rem minmax(0, 1fr); column-gap: .6rem; }
+:root:root #bilder figure:last-child { padding-bottom: 0; }
+:root:root #bilder figure > img { width: 4.5rem; height: 4.5rem; border-radius: 4px; }
+:root:root #bilder .unterschrift { -webkit-line-clamp: 2; }
+:root:root #bilder figure > div { flex-wrap: wrap; gap: .25rem; margin-top: .4rem; }
+:root:root #bilder figure > div button { padding: 0 .3rem; border: 1px solid var(--knopf); }
+:root:root .karte { border-color: var(--trenn); }
+:root:root .karte > h2 { font-size: .95rem; color: var(--tinte); }
+:root:root .loeschzone { border-top-color: var(--trenn); }
+@media (min-width: 68.01rem) {
+    :root:root .rand { padding: 1rem 1.5rem 1.5rem 1rem; border-left-color: var(--trenn); }
+}
+
+@media (max-width: 48rem) {
+    :root:root {
+        .seitenleiste { border-bottom: 1px solid var(--trenn); }
+        .titelzeile { position: static; margin: -1rem -.8rem .5rem; padding: .7rem .8rem; }
+        .listen-aktionen, .suche { width: 100%; } .suche input { flex: 1; width: auto; min-width: 0; max-width: none; }
+        /* Zustand und Meldung oben, darunter die vier Knöpfe als 2 × 2 */
+        .aktionen > :is(button, .knopf) { flex: 1 1 40%; padding-inline: .4rem; }
+        #meldung { flex: 1 1 60%; }
+        /* Liste passt ohne seitliches Scrollen */
+        .daten :is(th, td) { padding-inline: .3rem; } .daten td a { overflow-wrap: anywhere; } .status { white-space: nowrap; }
+        .daten td.leise { font-size: .8rem; }
+    }
+}
+:root:root #meldung.fehler { color: var(--fehler); }
+/* Textfeld zurückhaltend: Linie wie die Karten, beim Schreiben nur etwas dunkler */
+:root:root .textfeld { border-color: var(--trenn); }
+:root:root .textfeld:has(.textblock:focus, #quelle:focus) { border-color: var(--rand); box-shadow: none; }
+:root:root .titel { border-bottom-color: var(--trenn); }
+#ergebnis { transition: opacity .15s .2s; } #ergebnis.laedt { opacity: .5; }
+/* Anmeldung */
+:root:root main.gast { min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f7f6f3; }
+:root:root .karte.anmeldung { width: 100%; max-width: 22rem; margin: 0; padding: 2rem 1.75rem 1.75rem; background: #fff; border-radius: 12px; box-shadow: 0 8px 30px rgb(15 15 15 / .08); display: flex; flex-direction: column; gap: .9rem; text-align: center; }
+.anmeldung .logo { align-self: center; width: auto; height: auto; max-width: 9rem; max-height: 8rem; }
+:root:root .anmeldung h1 { margin: 0; font-size: 1.35rem; }
+.anmeldung .backend { margin: -.4rem 0 .4rem; } .anmeldung .backend span { display: inline-block; padding: .1rem .7rem; border-radius: 99px; background: #37352f; color: #fff; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.anmeldung h2, .anmeldung p { margin: 0; } .anmeldung label { text-align: left; margin: 0; } .anmeldung label input { display: block; width: 100%; box-sizing: border-box; }
+:root:root .anmeldung button.haupt { width: 100%; min-height: 2.6rem; margin-top: .4rem; }
+.zurueck { margin: 1.25rem 0 0; font-size: .9rem; } .zurueck a { color: #6b6a66; }
+.logo-probe { display: block; max-width: 8rem; max-height: 8rem; margin: 0 0 1rem; }
+
+@layer editor {
+    .zahlen { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1rem 0; }
+    .zahl { flex: 1 1 8rem; padding: .8rem 1rem; border: 1px solid var(--linie); border-radius: 8px; }
+    .zahl b { display: block; font-size: 1.8rem; line-height: 1.2; } .zahl span { color: var(--leise); font-size: .85rem; }
+    .block { margin-top: 1.8rem; }
+    .diagramm { width: 100%; height: auto; font: 11px system-ui, sans-serif; fill: var(--leise); }
+    .diagramm line { stroke: var(--linie); } .diagramm .a { fill: #b9d4ee; } .diagramm .b { fill: var(--akzent); }
+    .diagramm .ja { fill: var(--gut); } .diagramm .nein { fill: var(--fehler); } .diagramm .offen { fill: var(--gelb); }
+    .legende { display: flex; gap: 1.2rem; font-size: .85rem; color: var(--leise); }
+    .legende i { display: inline-block; width: .8rem; height: .8rem; margin-right: .35rem; border-radius: 2px; background: #b9d4ee; } .legende i.b { background: var(--akzent); }
+    .tab { width: 100%; border-collapse: collapse; } .tab th, .tab td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--linie); vertical-align: middle; }
+    .tab td.r, .tab th.r { text-align: right; } .tab form { margin: 0; } .tab input { min-width: 12rem; font-size: .82rem; }
+    .rollt { overflow-x: auto; }
+    .zweispaltig { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 0 2rem; }
+    .formular { max-width: 40rem; } .wahl { display: flex; gap: .4rem; margin: .8rem 0; } .wahl a[aria-current] { font-weight: 700; }
+}
+@layer editor { .tab input[type="number"] { width: 5rem; display: inline-block; } }
+
+/* Felder eines Seitentyps */
+#felder:not(:empty) { margin-top: 1.5rem; display: grid; gap: 1rem; }
+.feldliste h2 { font-size: 1rem; }
+.eintrag-felder { border: 1px solid var(--linie); border-radius: var(--r); margin-bottom: .4rem; }
+.eintrag-felder summary { padding: .6rem .8rem; cursor: pointer; overflow-wrap: anywhere; }
+.eintrag-felder[open] summary { border-bottom: 1px solid var(--linie); font-weight: 600; }
+.feldraster { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 .8rem; padding: .6rem .8rem 0; }
+.eintrag-felder .knoepfe { padding: .6rem .8rem; display: flex; gap: .4rem; }
+
+/* Blöcke */
+.block + .block { border-top: 1px solid var(--linie); }
+.block > header { display: flex; align-items: center; gap: .3rem; padding: .35rem .6rem; background: var(--hauch); }
+.block > header b { flex: 1; font-size: .8rem; color: var(--leise); }
+.block > header button { min-height: 2rem; min-width: 2rem; padding: 0 .4rem; }
+.blockinhalt > :not(.textblock, #quelle) { margin: .7rem 1.1rem; }
+.blockinhalt .textblock:only-child { min-height: 14rem; }
+.blockinhalt #quelle { min-height: 14rem; }
+.blockinhalt .feldliste h2 { margin-top: 0; }
+#neuerblock { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .7rem; }
+.wahltitel { display: block; font-size: .8rem; font-weight: 600; color: var(--leise); margin-bottom: .3rem; }
+.kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: .4rem; margin-bottom: .5rem; }
+.kacheln .kachel { position: relative; padding: 0; border: 3px solid transparent; aspect-ratio: 1; opacity: .55; }
+.kacheln .kachel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.kacheln .kachel[aria-pressed=true] { border-color: var(--akzent); opacity: 1; }
+.kacheln .kachel span { position: absolute; top: 2px; left: 2px; background: var(--akzent); color: #fff; font-size: .75rem; padding: 0 .35rem; border-radius: 3px; }
+.zeilen { display: grid; gap: .3rem; margin-bottom: .5rem; }
+.zeilen .zeile { text-align: left; white-space: normal; height: auto; }
+.zeilen .zeile[aria-pressed=true] { border-color: var(--akzent); font-weight: 600; }
+#dateiliste { list-style: none; padding: 0; margin: .6rem 0 0; }
+#dateiliste li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .25rem; padding: .5rem 0; border-top: 1px solid var(--linie); }
+#dateiliste input { grid-column: 1 / -1; width: 100%; }
+#dateiliste small { align-self: center; color: var(--leise); }
+#neuerblock .mehr { display: contents; }
+#neuerblock .mehr > summary { cursor: pointer; padding: .3rem .6rem; color: var(--leise, #777); list-style: none; }
+#neuerblock .mehr > summary::after { content: ' ▾'; }
+.karte.fassung { max-width: 40rem; margin-bottom: .8rem; } .fassung .knoepfe { flex-wrap: wrap; }

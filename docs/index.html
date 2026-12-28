@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AchterCMS – kleines CMS ohne Datenbank</title>
+<meta name="description" content="Flat-File-CMS in reinem PHP für Vereine und kleine Websites.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="kopf"><a class="marke" href="index.html"><img src="icon.svg" alt="">AchterCMS</a><a href="index.html" aria-current="page">Überblick</a><a href="installation.html">Installation</a><a href="redaktion.html">Redaktion</a><a href="themes.html">Themes</a></header>
+<main>
+
+<h1>Das kleine CMS ohne Datenbank</h1>
+<p class="vorspann">AchterCMS ist für Vereine und kleine Websites gemacht, auf denen ein paar Leute Artikel mit Bildern schreiben. Reines PHP, keine Fremdbibliotheken, alle Inhalte als Dateien.</p>
+<div class="knoepfe"><a href="installation.html">Installieren</a><a href="redaktion.html">So schreibt man Artikel</a></div>
+<figure class="breit"><img src="bilder/editor.png" width="1280" height="800" alt="Editor mit Seitenbaum links, Text in der Mitte und Bildern rechts" loading="lazy"><figcaption>Der Editor: Seitenbaum, Text und Bilder auf einen Blick.</figcaption></figure>
+<ul class="merkmale">
+<li><b>Ohne Datenbank</b>Texte und Bilder liegen zusammen in Ordnern. Sichern heißt kopieren.</li>
+<li><b>Für die Redaktion</b>Schreiben, Fotos hineinziehen, veröffentlichen. Entwürfe und Vorschau inklusive.</li>
+<li><b>Auch am Handy</b>Das Backend passt sich schmalen Bildschirmen an.</li>
+<li><b>Zwei Rollen</b>Admin und Redakteur, jedes Konto mit eigener Anmeldung.</li>
+<li><b>Eigenes Aussehen</b>Jede Website hat ihr Theme aus einfachen PHP-Vorlagen, die Ausgaben automatisch maskieren.</li>
+<li><b>Überschaubar</b>Wenige tausend Zeilen Code, die man noch selbst lesen kann.</li>
+</ul>
+<figure class="breit"><img src="bilder/artikelliste.png" width="1280" height="800" alt="Liste der Artikel mit Vorschaubild, Datum, Autor und Status" loading="lazy"><figcaption>Alle Artikel mit Suche und Filter nach Status.</figcaption></figure>
+<h2>Am Handy</h2>
+<figure class="handy"><img src="bilder/handy.png" width="780" height="1560" alt="Der Editor auf einem Smartphone" loading="lazy"></figure>
+<h2>Die Website dazu</h2>
+<p>Ohne eigenes Theme bringt AchterCMS ein schlichtes Standard-Aussehen mit.</p>
+<figure class="breit"><img src="bilder/website.png" width="1280" height="800" alt="Website einer erfundenen Beispiel-Gartengemeinschaft im Standard-Theme" loading="lazy"></figure>
+<h2>Sicherheit</h2>
+<p>Passwörter werden nur als Hash gespeichert, Formulare sind gegen Cross-Site-Request-Forgery geschützt, Text aus dem Editor wird gefiltert, hochgeladene Bilder werden neu kodiert, und nach Fehlversuchen wird die Anmeldung gesperrt. Voraussetzung im Betrieb ist HTTPS.</p>
+<h2>Grenzen</h2>
+<p>AchterCMS ist bewusst klein: keine Plugins aus fremder Hand, keine Kommentare, keine Formulare, keine Mehrsprachigkeit. Eingebettete Videos und Karten sind ohne Anpassung nicht möglich. Gedacht ist es für etwa ein halbes Dutzend Menschen in der Redaktion.</p>
+
+</main>
+<footer>AchterCMS 1.0.0</footer>
+</body>
+</html>
