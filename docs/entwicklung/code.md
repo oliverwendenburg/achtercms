@@ -4,46 +4,67 @@
 
 Alle benannten Funktionen mit Zeile und dem Kommentar darüber. Aufbau und Abläufe: [architektur.md](architektur.md), [ablaeufe.md](ablaeufe.md).
 
-## core/admin.php
+## core/admin-baum.php
 
-Module dürfen eigene Seiten im Backend mitbringen: modules/<name>/admin.php gibt titel, darf($u) und seite($u, $arg, $post) zurück
+Seitenbaum im Backend: Bereiche, neue Seiten, Verschieben
 
 | Funktion | Zeile | Aufgabe |
 |---|---:|---|
-| `admin_modules(array $u): array` | 3 | Module dürfen eigene Seiten im Backend mitbringen: modules/&lt;name>/admin.php gibt titel, darf($u) und seite($u, $arg, $post) zurück |
-| `admin_module_links(array $u, string $active): string` | 13 | Menüeinträge der Module in der Seitenleiste |
-| `backend_datei(string $name): string` | 20 | Adresse einer Backend-Datei (BACKEND_DATEIEN in app.php). Die Änderungszeit verhindert veraltete Fassungen im Browser. |
-| `admin_page(string $title, string $body, ?array $u = null, string $active = ''): never` | 22 | Gerüst jeder Backend-Seite samt Sicherheitsheadern |
-| `gast_kopf(): string` | 46 | Kopf der Anmelde- und Einrichtungsseite: Logo, Name der Website, Hinweis aufs Backend |
-| `logo_file(): ?string` | 53 | Pfad des hochgeladenen Logos oder null |
-| `logo_url(): string` | 58 | Adresse des Logos, ersatzweise das Zeichen des CMS |
-| `logo_serve(): never` | 60 | Liefert das Logo aus, ohne Skripte darin auszuführen |
-| `logo_save(array $f): string` | 70 | Speichert das hochgeladene Logo; Rückgabe ist die Fehlermeldung oder '' |
-| `admin_settings(array $u, bool $post): never` | 82 | Seite "Einstellungen" (Logo) |
-| `area(array $m): string` | 99 | Bereich einer Seite: menu, footer oder none |
-| `admin_areas(string $active): string` | 102 | Seitenbaum in den drei Bereichen |
-| `admin_node(array $m, string $active, int $depth): string` | 112 | Ein Knoten des Seitenbaums samt Unterseiten |
-| `may_pages(array $u): void` | 125 | Bricht ab, wenn das Konto keine Seiten ändern darf |
-| `csrf_field(): string` | 127 | Verstecktes Formularfeld mit CSRF-Schlüssel |
-| `redirect(string $to): never` | 129 | Weiterleitung 303 relativ zur Website |
-| `json_out(array $d, int $code = 200): never` | 131 | JSON antworten und beenden |
-| `need(array $u, ?array $item): array` | 133 | Eintrag muss existieren und bearbeitbar sein |
-| `field(string $label, string $name, string $type = 'text', string $extra = ''): string` | 139 | Pflichtfeld für Anmelde- und Kontoformulare |
-| `admin_route(string $path): void` | 144 | Verteiler für alle Adressen unter /admin |
-| `admin_setup(bool $post): never` | 190 | Ersteinrichtung nur vom eigenen Rechner, sonst könnte sich jeder zum Admin machen. |
-| `admin_list(array $u): never` | 210 | Artikelliste mit Suche, Statusfilter und Blättern |
-| `new_item(array $u, string $type, array $more = []): never` | 242 | Leeren Entwurf anlegen und in den Editor wechseln |
-| `admin_new(array $u): never` | 249 | Neuer Artikel |
-| `admin_new_page(array $u): never` | 251 | Neue Seite, optional unter einer Elternseite |
-| `admin_move(array $u): never` | 258 | Verschieben im Baum: vor, nach oder in eine andere Seite, oder in einen Bereich |
-| `page_options(string $self, string $selected, string $parent = '', int $depth = 0): string` | 295 | Auswahlliste möglicher Elternseiten |
-| `icon(string $name): string` | 332 | SVG-Symbol der Werkzeugleiste |
-| `toolbar(): string` | 336 | Werkzeugleiste samt Kontextleisten für Tabelle und Bild |
-| `admin_edit(array $u, array $i): never` | 360 | Editorseite eines Eintrags |
-| `admin_save(array $u, array $old): never` | 410 | Speichert aus dem Editor: Versionsprüfung, HTML-Filter, Adresse, Status |
-| `admin_upload(array $i): never` | 485 | Nimmt ein Bild oder PDF zu einem Eintrag an |
-| `admin_teil(array $i): never` | 490 | Nimmt ein Stück einer großen Datei an |
-| `admin_users(array $u, bool $post): never` | 496 | Konten und Rechte verwalten |
+| `area(array $m): string` | 5 | Bereich einer Seite: menu, footer oder none |
+| `admin_areas(string $active): string` | 8 | Seitenbaum in den drei Bereichen |
+| `admin_node(array $m, string $active, int $depth): string` | 18 | Ein Knoten des Seitenbaums samt Unterseiten |
+| `admin_new_page(array $u): never` | 31 | Neue Seite, optional unter einer Elternseite |
+| `admin_move(array $u): never` | 38 | Verschieben im Baum: vor, nach oder in eine andere Seite, oder in einen Bereich |
+| `page_options(string $self, string $selected, string $parent = '', int $depth = 0): string` | 75 | Auswahlliste möglicher Elternseiten |
+
+## core/admin-editor.php
+
+Editorseite: Symbole, Werkzeugleiste, Formular, Speichern, Hochladen
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `icon(string $name): string` | 31 | SVG-Symbol der Werkzeugleiste |
+| `toolbar(): string` | 35 | Werkzeugleiste samt Kontextleisten für Tabelle und Bild |
+| `admin_edit(array $u, array $i): never` | 59 | Editorseite eines Eintrags |
+| `admin_save(array $u, array $old): never` | 109 | Speichert aus dem Editor: Versionsprüfung, HTML-Filter, Adresse, Status |
+| `admin_upload(array $i): never` | 184 | Nimmt ein Bild oder PDF zu einem Eintrag an |
+| `admin_teil(array $i): never` | 189 | Nimmt ein Stück einer großen Datei an |
+
+## core/admin-konten.php
+
+Einrichtung, Konten und Einstellungen samt Logo der Website
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `logo_file(): ?string` | 7 | Pfad des hochgeladenen Logos oder null |
+| `logo_url(): string` | 12 | Adresse des Logos, ersatzweise das Zeichen des CMS |
+| `logo_serve(): never` | 14 | Liefert das Logo aus, ohne Skripte darin auszuführen |
+| `logo_save(array $f): string` | 24 | Speichert das hochgeladene Logo; Rückgabe ist die Fehlermeldung oder '' |
+| `admin_settings(array $u, bool $post): never` | 36 | Seite "Einstellungen" (Logo) |
+| `admin_setup(bool $post): never` | 53 | Ersteinrichtung nur vom eigenen Rechner, sonst könnte sich jeder zum Admin machen. |
+| `admin_users(array $u, bool $post): never` | 73 | Konten und Rechte verwalten |
+
+## core/admin.php
+
+Backend: Seitengerüst, Verteiler, Helfer und Artikelliste. Dazu gehören admin-baum.php, admin-editor.php und admin-konten.php.
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `admin_modules(array $u): array` | 5 | Module dürfen eigene Seiten im Backend mitbringen: modules/&lt;name>/admin.php gibt titel, darf($u) und seite($u, $arg, $post) zurück |
+| `admin_module_links(array $u, string $active): string` | 15 | Menüeinträge der Module in der Seitenleiste |
+| `backend_datei(string $name): string` | 22 | Adresse einer Backend-Datei (BACKEND_DATEIEN in app.php). Die Änderungszeit verhindert veraltete Fassungen im Browser. |
+| `admin_page(string $title, string $body, ?array $u = null, string $active = ''): never` | 24 | Gerüst jeder Backend-Seite samt Sicherheitsheadern |
+| `gast_kopf(): string` | 48 | Kopf der Anmelde- und Einrichtungsseite: Logo, Name der Website, Hinweis aufs Backend |
+| `may_pages(array $u): void` | 53 | Bricht ab, wenn das Konto keine Seiten ändern darf |
+| `csrf_field(): string` | 55 | Verstecktes Formularfeld mit CSRF-Schlüssel |
+| `redirect(string $to): never` | 57 | Weiterleitung 303 relativ zur Website |
+| `json_out(array $d, int $code = 200): never` | 59 | JSON antworten und beenden |
+| `need(array $u, ?array $item): array` | 61 | Eintrag muss existieren und bearbeitbar sein |
+| `field(string $label, string $name, string $type = 'text', string $extra = ''): string` | 67 | Pflichtfeld für Anmelde- und Kontoformulare |
+| `admin_route(string $path): void` | 72 | Verteiler für alle Adressen unter /admin |
+| `admin_list(array $u): never` | 118 | Artikelliste mit Suche, Statusfilter und Blättern |
+| `new_item(array $u, string $type, array $more = []): never` | 150 | Leeren Entwurf anlegen und in den Editor wechseln |
+| `admin_new(array $u): never` | 157 | Neuer Artikel |
 
 ## core/app.php
 

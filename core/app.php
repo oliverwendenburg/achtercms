@@ -11,6 +11,9 @@ require __DIR__.'/bloecke.php';
 require __DIR__.'/fassungen.php';
 require __DIR__.'/liste.php';
 require __DIR__.'/admin.php';
+require __DIR__.'/admin-baum.php';
+require __DIR__.'/admin-editor.php';
+require __DIR__.'/admin-konten.php';
 require __DIR__.'/template.php';
 require __DIR__.'/frontend.php';
 
