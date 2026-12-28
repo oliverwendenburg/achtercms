@@ -1,5 +1,5 @@
 /* Grundgestaltung der Blöcke, auch für Themes mit eigenem Stylesheet. :where() lässt sich leicht überschreiben. */
-:where(.block-text, .block-bild, .block-bildtext, .block-video, .block-downloads, .block-liste) { margin-block: 1.5rem; display: flow-root; }
+:where(.block-text, .block-bild, .block-bildtext, .block-video, .block-downloads, .block-liste, .block-tabelle, .block-abschnitt) { margin-block: 1.5rem; display: flow-root; }
 :where(.block-bild figure, .block-video, .block-bildtext figure) { margin: 0; }
 :where(.block-bild img, .block-bildtext img, .block-video video, .block-video audio) { width: 100%; height: auto; }
 :where(.block-bildtext) { display: grid; gap: 1.2rem; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
@@ -13,3 +13,23 @@
 :where(.block-liste dd) { margin: 0; }
 :where(.galerie, .block-video) + * { margin-top: 1.5rem; }
 @media (max-width: 40rem) { :where(.block-bildtext) { grid-template-columns: minmax(0, 1fr); } :where(.block-bildtext.rechts figure) { order: 0; } }
+/* Raster: Blöcke mit Breite nebeneinander. Wird der verfügbare Platz schmal (Handy, enger Abschnitt), stehen sie untereinander. */
+.raster { container-type: inline-size; clear: both; margin-block: 1.5rem; }
+.raster > div { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem; align-items: start; }
+.raster > div > div { grid-column: span 12; min-width: 0; }
+.raster > div > div > :first-child, .block-abschnitt > :first-child, .raster .block-text > :first-child { margin-top: 0; }
+.raster > div > div > :last-child, .block-abschnitt > :last-child, .raster .block-text > :last-child { margin-bottom: 0; }
+@container (min-width: 30rem) {
+    .raster > div > .breite-1-4 { grid-column: span 3; } .raster > div > .breite-1-3 { grid-column: span 4; }
+    .raster > div > .breite-1-2 { grid-column: span 6; } .raster > div > .breite-2-3 { grid-column: span 8; }
+    .raster > div > .breite-3-4 { grid-column: span 9; }
+}
+:where(.block-abschnitt.hinterlegt, .block-abschnitt.gerahmt) { padding: 1.2rem; border-radius: 8px; }
+:where(.block-abschnitt.hinterlegt) { background: #8882; }
+:where(.block-abschnitt.gerahmt) { border: 1px solid #8886; }
+:where(.block-tabelle) { margin-inline: 0; }
+:where(.block-tabelle figcaption) { font-weight: 700; margin-bottom: .5rem; }
+:where(.block-tabelle.daten tbody tr:nth-child(even)) { background: #8881; }
+.block-tabelle.daten .tabelle { overflow: auto; max-height: 75vh; }
+.block-tabelle.daten th { position: sticky; top: 0; background: var(--flaeche, Canvas); }
+.block-tabelle .zahl { text-align: right; font-variant-numeric: tabular-nums; }

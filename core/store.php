@@ -85,8 +85,7 @@ function item_read(string $rel): ?array {
     $adresse = fn($h) => preg_replace(['~(\ssrc=")([^"/:]+")~', '~(\shref=")([^"/:#?]+\.(?:'.$endungen.')")~i'], "\$1media/$id/\$2", $h);
     $html = $adresse($f['text'] ?? '');
     $bloecke = json_decode($f['bloecke'] ?? '', true) ?: [];
-    foreach ($bloecke as &$b) if (isset($b['html'])) $b['html'] = $adresse($b['html']);
-    unset($b);
+    $bloecke = bloecke_texte($bloecke, $adresse);
     // Unlesbares JSON (von Hand geändert) wird unverändert aufbewahrt statt verworfen
     $roh = [];
     foreach (['bloecke', 'felder'] as $k) if (($f[$k] ?? '') !== '' && !is_array(json_decode($f[$k], true))) $roh[$k] = $f[$k];
@@ -215,7 +214,7 @@ function item_schreiben(array $i): void {
         'parent' => ($i['template'] ?? '') === 'artikel' ? $i['parent'] : '']);
     if (!empty($i['felder'])) $f['felder'] = json_encode($i['felder'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
     $kurz = fn($h) => str_replace("\"media/{$i['id']}/", '"', $h);
-    if (!empty($i['bloecke'])) $f['bloecke'] = json_encode(array_map(fn($b) => isset($b['html']) ? ['html' => $kurz($b['html'])] + $b : $b, $i['bloecke']),
+    if (!empty($i['bloecke'])) $f['bloecke'] = json_encode(bloecke_texte($i['bloecke'], $kurz),
         JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
     foreach ($i['roh'] ?? [] as $k => $v) $f[$k] ??= $v;
     $f += $i['sonst'] ?? [];   // von Hand ergänzte Felder bleiben

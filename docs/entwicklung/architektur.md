@@ -96,7 +96,7 @@ Feldtypen: `text`, `mehrzeilig`, `zahl`, `datum`, `zeit`, `auswahl` (mit `option
 
 ### Vererbung und Blöcke
 
-`seite` ist der Basistyp, `artikel` und eigene Typen erben von ihm (`erbt` nennt einen anderen Elterntyp). Was ein Theme bei `seite` einträgt, gilt überall. Eingebaute Blockarten (`core/bloecke.php`): `text`, `bild`, `bildtext`, `galerie`, `video`, `downloads`, `liste`, `seitengalerie`. Eine eigene Art ist eine Feldbeschreibung plus die Vorlage `snippets/block-<art>.php`:
+`seite` ist der Basistyp, `artikel` und eigene Typen erben von ihm (`erbt` nennt einen anderen Elterntyp). Was ein Theme bei `seite` einträgt, gilt überall. Eingebaute Blockarten (`core/bloecke.php`): `text`, `bild`, `bildtext`, `tabelle`, `galerie`, `video`, `downloads`, `liste`, `abschnitt`, `seitengalerie`. Eine eigene Art ist eine Feldbeschreibung plus die Vorlage `snippets/block-<art>.php`:
 
 ```php
 'seitentypen' => ['seite' => ['bloecke' => [
@@ -105,6 +105,8 @@ Feldtypen: `text`, `mehrzeilig`, `zahl`, `datum`, `zeit`, `auswahl` (mit `option
 ```
 
 Die Vorlage erhält `$block`, `$page`, `$bilder`, `$dateien` und bei Textfeldern `$html`. Bei Seiten mit Blöcken bleibt `snippet('galerie')` in der Vorlage leer, weil die Blöcke die Bilder setzen. `assets/bloecke.css` liefert die Grundgestaltung.
+
+Zweidimensionale Layouts brauchen nur zwei Angaben im JSON: `breite` (`1/4`, `1/3`, `1/2`, `2/3`, `3/4`; ohne Angabe volle Breite) und, bei Arten mit `'innen' => true`, `bloecke` mit den enthaltenen Blöcken. Aufeinanderfolgende Blöcke mit Breite umschließt der Kern mit `.raster > div > .breite-1-2`; ab 30rem verfügbarem Platz stehen sie nebeneinander. Die Vorlage einer Art mit `innen` erhält den fertigen Inhalt als `$inhalt`.
 
 ## Schnittstelle für Module
 

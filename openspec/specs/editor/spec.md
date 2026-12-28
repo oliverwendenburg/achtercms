@@ -32,3 +32,21 @@ Das System MUST Angemeldeten eine Vorschau auch von Entwürfen zeigen.
 #### Scenario: Entwurf ansehen
 - **WHEN** ein Redakteur auf Vorschau klickt
 - **THEN** erscheint der Eintrag im Aussehen der Website
+
+### Requirement: Blöcke als Karten
+Der Editor MUST jeden Block als eigene Karte zeigen und nur dem aktiven Block Werkzeuge geben.
+
+#### Scenario: In einen Text klicken
+- **WHEN** ein Redakteur in den Text eines Blocks klickt
+- **THEN** wird dieser Block hervorgehoben und trägt die Werkzeuge, alle anderen nicht
+
+#### Scenario: Nebeneinander ziehen
+- **WHEN** ein Block an den linken oder rechten Rand eines anderen gezogen wird
+- **THEN** stehen beide nebeneinander
+
+### Requirement: Tabellen bearbeiten
+Der Editor MUST aus einer Tabellenkalkulation kopierte Zellen in die Zellen einer Tabelle übernehmen und die Tabelle dabei bei Bedarf vergrößern.
+
+#### Scenario: Tabelle in einem vorhandenen Text
+- **WHEN** ein Redakteur eine Tabelle im Text als eigenen Block herauslöst
+- **THEN** entstehen Text, Tabelle und Text als drei Blöcke; ohne diesen Schritt bleibt die Tabelle im Text

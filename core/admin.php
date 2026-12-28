@@ -318,8 +318,14 @@ const ICONS = [
     'row-del' => '<path d="M4 8h16v8H4zM9.500 9.500l5 5M14.500 9.500l-5 5"/>', 'col-del' => '<path d="M8 4h8v16H8zM9.500 9.500l5 5M14.500 9.500l-5 5"/>',
     'head' => '<path d="M4 5h16v14H4zM4 10h16"/><path d="M5 7.500h14" stroke-width="4"/>', 'trash' => '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>',
     'img-left' => '<path d="M4 6h8v7H4zM15 6h5M15 10h5M4 17h16M15 13h5"/>', 'img-center' => '<path d="M8 8h8v8H8zM4 4h16M4 20h16"/>',
+    'bild' => '<path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/><path d="M15 9h.01" stroke-width="3"/>', 'galerie' => '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+    'video' => '<path d="M4 5h16v14H4zM10 9l5 3-5 3z"/>', 'downloads' => '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>', 'abschnitt' => '<path d="M4 4h16v16H4zM8 8h3v8H8zM14 8h2v8h-2z"/>',
+    'block' => '<path d="M5 5h14v14H5z"/>', 'mehr' => '<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.5"/>', 'griff' => '<path d="M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01" stroke-width="3"/>',
     'img-right' => '<path d="M12 6h8v7h-8zM4 6h5M4 10h5M4 17h16M4 13h5"/>', 'img-none' => '<path d="M5 5h14v14H5z"/>',
 ];
+// Symbol je Blockart, Blöcke aus Themes bekommen "block"
+const BLOCKSYMBOLE = ['text' => 'left', 'bild' => 'bild', 'bildtext' => 'img-left', 'tabelle' => 'table', 'galerie' => 'galerie', 'seitengalerie' => 'galerie',
+    'video' => 'video', 'downloads' => 'downloads', 'liste' => 'ul', 'abschnitt' => 'abschnitt'];
 // SVG-Symbol der Werkzeugleiste
 function icon(string $name): string {
     return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.ICONS[$name].'</svg>';
@@ -327,24 +333,24 @@ function icon(string $name): string {
 // Werkzeugleiste samt Kontextleisten für Tabelle und Bild
 function toolbar(): string {
     $b = fn($cmd, $ico, $title) => '<button type="button" data-cmd="'.$cmd.'" title="'.$title.'" aria-label="'.$title.'">'.icon($ico).'</button>';
-    $item = fn($cmd, $label) => '<button type="button" data-cmd="'.$cmd.'">'.$label.'</button>';
-    $drop = fn($ico, $title, string ...$x) => '<details class="klapp"><summary title="'.$title.'" aria-label="'.$title.'">'.icon($ico).'</summary><div>'.implode('', $x).'</div></details>';
-    $g = fn(string ...$x) => '<span class="gruppe">'.implode('', $x).'</span>';
-    return '<div class="werkzeuge" role="toolbar">'
-        .$g($b('undo', 'undo', 'Rückgängig (⌘Z)'), $b('redo', 'redo', 'Wiederholen (⇧⌘Z)'))
-        .$g('<select id="absatz" title="Absatzformat" aria-label="Absatzformat"><option value="p">Text</option><option value="h2">Überschrift</option><option value="h3">Zwischenüberschrift</option><option value="blockquote">Zitat</option></select>')
-        .$g($b('bold', 'bold', 'Fett (⌘B)'), $b('italic', 'italic', 'Kursiv (⌘I)'), $b('underline', 'underline', 'Unterstrichen (⌘U)'),
-            $drop('style', 'Weitere Textstile', $item('span:rot', '<span class="rot">Rot hervorheben</span>'), $item('span:gross', '<big>Große Schrift</big>'), $item('span:klein', '<small>Kleine Schrift</small>'),
-                $item('strikeThrough', '<s>Durchgestrichen</s>'), $item('superscript', 'Hochgestellt x²'), $item('subscript', 'Tiefgestellt x₂'), $item('removeFormat', 'Formatierung entfernen')))
-        .$g($b('insertUnorderedList', 'ul', 'Aufzählung'), $b('insertOrderedList', 'ol', 'Nummerierung'), $b('outdent', 'outdent', 'Ausrücken'), $b('indent', 'indent', 'Einrücken'))
-        .$g($b('align:', 'left', 'Linksbündig'), $b('align:mitte', 'center', 'Zentriert'), $b('align:ende', 'right', 'Rechtsbündig'), $b('align:block', 'justify', 'Blocksatz'))
-        .$g($b('link', 'link', 'Link einfügen'), $b('unlink', 'unlink', 'Link entfernen'), $b('table', 'table', 'Tabelle einfügen'), $b('insertHorizontalRule', 'hr', 'Trennlinie'))
-        .$g($b('source', 'source', 'HTML-Quelltext'))
+    $t = fn($cmd, $label, $title = '') => '<button type="button" data-cmd="'.$cmd.'" title="'.($title ?: strip_tags($label)).'">'.$label.'</button>';
+    $g = fn(string $klasse, string ...$x) => '<span class="'.$klasse.'">'.implode('', $x).'</span>';
+    return '<div class="werkzeuge" role="toolbar" aria-label="Text gestalten" hidden>'
+        .$g('gruppe', $b('undo', 'undo', 'Rückgängig (⌘Z)'), $b('redo', 'redo', 'Wiederholen (⇧⌘Z)'))
+        .$g('gruppe nurtext', '<select id="absatz" title="Absatzformat" aria-label="Absatzformat"><option value="p">Text</option><option value="h2">Überschrift</option><option value="h3">Zwischenüberschrift</option><option value="blockquote">Zitat</option></select>')
+        .$g('gruppe', $b('bold', 'bold', 'Fett (⌘B)'), $b('italic', 'italic', 'Kursiv (⌘I)'), $b('link', 'link', 'Link einfügen oder ändern'))
+        .$g('gruppe nurtext', $b('insertUnorderedList', 'ul', 'Aufzählung'), $b('insertOrderedList', 'ol', 'Nummerierung'),
+            '<details class="klapp"><summary title="Weitere Werkzeuge">Mehr</summary><div>',
+            $g('reihe', $b('underline', 'underline', 'Unterstrichen (⌘U)'), $t('strikeThrough', '<s>S</s>', 'Durchgestrichen'), $t('superscript', 'x²', 'Hochgestellt'), $t('subscript', 'x₂', 'Tiefgestellt')),
+            $g('reihe', $b('align:', 'left', 'Linksbündig'), $b('align:mitte', 'center', 'Zentriert'), $b('align:ende', 'right', 'Rechtsbündig'), $b('align:block', 'justify', 'Blocksatz')),
+            $g('reihe', $b('outdent', 'outdent', 'Ausrücken'), $b('indent', 'indent', 'Einrücken'), $b('insertHorizontalRule', 'hr', 'Trennlinie'), $b('source', 'source', 'HTML-Quelltext')),
+            $t('span:rot', '<span class="rot">Rot hervorheben</span>'), $t('span:gross', '<big>Große Schrift</big>'), $t('span:klein', '<small>Kleine Schrift</small>'), $t('removeFormat', 'Formatierung entfernen'),
+            '</div></details>')
         .'</div>'
-        // erscheinen nur an einer Tabelle bzw. an einem angeklickten Bild
+        // erscheinen nur an einer Tabelle bzw. an einem angeklickten Bild; im Tabellenblock steht die erste fest im Kopf
         .'<div class="kontext" id="tabellenleiste" hidden>'
         .$b('row-above', 'row-above', 'Zeile darüber').$b('row+', 'row-below', 'Zeile darunter').$b('col-left', 'col-left', 'Spalte links').$b('col+', 'col-right', 'Spalte rechts')
-        .'<hr>'.$b('row-', 'row-del', 'Zeile löschen').$b('col-', 'col-del', 'Spalte löschen').$b('head', 'head', 'Erste Zeile als Kopfzeile').$b('table-del', 'trash', 'Tabelle löschen').'</div>'
+        .'<hr>'.$b('row-', 'row-del', 'Zeile löschen').$b('col-', 'col-del', 'Spalte löschen').$b('head', 'head', 'Erste Zeile als Kopfzeile').$b('table-block', 'abschnitt', 'Als eigenen Block herauslösen').$b('table-del', 'trash', 'Tabelle löschen').'</div>'
         .'<div class="kontext" id="bildleiste" hidden>'.$b('img:links', 'img-left', 'Links, Text fließt herum').$b('img:mitte', 'img-center', 'Zentriert').$b('img:rechts', 'img-right', 'Rechts, Text fließt herum')
         .$b('img:', 'img-none', 'Ohne Ausrichtung').'<hr>'.$b('img:weg', 'trash', 'Aus dem Text entfernen').'</div>';
 }
@@ -358,9 +364,12 @@ function admin_edit(array $u, array $i): never {
         $h = str_replace(['src="media/', 'href="media/'], ['src="'.$base.'media/', 'href="'.$base.'media/'], $h);
         return preg_replace_callback('~<img([^>]*)data-bild="([^"]+)"~', fn($m) => '<img'.$m[1].'data-bild="'.$m[2].'" src="'.e(media_url($i['id'], html_entity_decode($m[2]), 400)).'"', $h);
     };
-    $bloecke = array_map(fn($b) => isset($b['html']) ? ['html' => $zeigen($b['html'])] + $b : $b, bloecke($i));
+    $bloecke = bloecke_texte(bloecke($i), $zeigen);
+    $arten = [];
+    foreach ($typ['bloecke'] as $k => $a) $arten[$k] = $a + ['symbol' => icon(BLOCKSYMBOLE[$k] ?? 'block')];
     $data = ['id' => $i['id'], 'version' => $i['version'], 'images' => $i['images'], 'dateien' => $i['dateien'], 'limit' => upload_limit(), 'maximal' => upload_max(),
-        'arten' => $typ['bloecke'], 'bloecke' => $bloecke, 'schema' => (object)$typ['felder'], 'felder' => (object)$i['felder']];
+        'arten' => $arten, 'symbole' => ['griff' => icon('griff'), 'mehr' => icon('mehr')],
+        'breiten' => BREITEN, 'tiefe' => BLOCKTIEFE, 'bloecke' => $bloecke, 'schema' => (object)$typ['felder'], 'felder' => (object)$i['felder']];
     $page = $i['type'] === 'page'; $on = $i['status'] === 'online';
     $list = $page && ($i['template'] ?? '') === 'artikel';
     if ($page) {
@@ -388,7 +397,7 @@ function admin_edit(array $u, array $i): never {
         .'<button type="button" class="haupt" data-save="online">'.($on ? 'Speichern' : 'Veröffentlichen').'</button></div>'
         .'<div class="spalten"><div class="schreiben">'
         .'<input name="title" class="titel" value="'.e($i['title']).'" placeholder="Titel" aria-label="Titel" required>'
-        .'<div class="textfeld">'.toolbar().'<div id="bloecke"></div><textarea id="quelle" hidden aria-label="HTML-Quelltext"></textarea></div><div id="neuerblock"></div><div id="felder"></div></div>'
+        .'<div class="textfeld">'.toolbar().'<div id="bloecke" class="ebene"></div><textarea id="quelle" hidden aria-label="HTML-Quelltext"></textarea></div><div id="neuerblock"></div><div id="felder"></div></div>'
         .'<div class="rand"><section><h2>Eigenschaften</h2>'.$props.'<p><a href="'.$base.'admin/fassungen/'.e($i['id']).'">Frühere Fassungen</a></p></section>'
         .'<section id="ablage"><h2>Dateien</h2><label class="knopf breit">＋ Dateien hochladen<input type="file" id="files" accept="image/*,'.implode(',', array_map(fn($e) => '.'.$e, array_keys(DATEITYPEN))).'" multiple hidden></label>'
         .'<p class="leise">Bilder, Dokumente, Video und Audio bis '.groesse(upload_max()).' je Datei. Auch zum Hierherziehen.</p><div id="bilder"></div><ul id="dateiliste"></ul></section></div></div></form>'
@@ -450,7 +459,7 @@ function admin_save(array $u, array $old): never {
         $arten = seitentyp(item_typ($i))['bloecke'];
         $bloecke = bloecke_pruefen($arten, (array)($in['bloecke'] ?? []), array_column($images, 'file'), array_column($dateien, 'file'), $saeubern, $i['bloecke']);
         if (is_string($bloecke)) json_out(['error' => $bloecke], 400);
-        $i['html'] = implode("\n", array_filter(array_column($bloecke, 'html')));
+        $i['html'] = implode("\n", array_filter(array_column(bloecke_flach($bloecke), 'html')));
         $galerie = array_values(array_filter($bloecke, fn($b) => $b['typ'] === 'seitengalerie'));
         $i['distribute'] = ($galerie[0]['verteilen'] ?? '') === '1';
         // Ein leerer Text mit Seitengalerie ist der Normalfall und braucht keine Blöcke

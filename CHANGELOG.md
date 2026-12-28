@@ -1,5 +1,11 @@
 # Änderungen
 
+## Unveröffentlicht
+- Editor: Jeder Block ist eine eigene Karte, die Werkzeuge stehen am aktiven Block, Seltenes unter „Mehr“
+- Layout: Blöcke nebeneinander (1/4 bis 3/4) und Abschnitte, die selbst Blöcke enthalten
+- Neuer Block „Tabelle“ mit Überschrift und Option „Datentabelle“, Einfügen aus Excel und Numbers
+- Bestehende Einträge bleiben unverändert; Tabellen im Text lassen sich als Block herauslösen
+
 ## 1.0.0 – 28.12.2026
 Erstes Release.
 - Artikel und Seiten ohne Datenbank, Seitenbaum, Entwürfe, Papierkorb

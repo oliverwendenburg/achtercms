@@ -8,7 +8,7 @@ Ein kleines Flat-File-CMS für Vereine und kleine Websites: reines PHP, keine Da
 
 ## Was es kann
 - Artikel und Seiten mit Entwürfen, Vorschau, Seitenbaum und Papierkorb
-- Seiten und Artikel aus Blöcken: Text, Galerie, Bild mit Text, Video, Downloads, Liste
+- Seiten und Artikel aus Blöcken: Text, Galerie, Bild mit Text, Tabelle, Video, Downloads, Liste; auch nebeneinander und in Abschnitten
 - Bilder per Ziehen hochladen, sortieren, Fokuspunkt setzen, Galerie
 - Konten mit den Rollen Admin und Redakteur, Backend auch am Handy
 - Volltextsuche und Archiv als zuschaltbare Module

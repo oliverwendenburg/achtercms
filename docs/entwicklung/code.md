@@ -36,13 +36,13 @@ Module dürfen eigene Seiten im Backend mitbringen: modules/<name>/admin.php gib
 | `admin_new_page(array $u): never` | 249 | Neue Seite, optional unter einer Elternseite |
 | `admin_move(array $u): never` | 256 | Verschieben im Baum: vor, nach oder in eine andere Seite, oder in einen Bereich |
 | `page_options(string $self, string $selected, string $parent = '', int $depth = 0): string` | 293 | Auswahlliste möglicher Elternseiten |
-| `icon(string $name): string` | 324 | SVG-Symbol der Werkzeugleiste |
-| `toolbar(): string` | 328 | Werkzeugleiste samt Kontextleisten für Tabelle und Bild |
-| `admin_edit(array $u, array $i): never` | 352 | Editorseite eines Eintrags |
-| `admin_save(array $u, array $old): never` | 399 | Speichert aus dem Editor: Versionsprüfung, HTML-Filter, Adresse, Status |
-| `admin_upload(array $i): never` | 474 | Nimmt ein Bild oder PDF zu einem Eintrag an |
-| `admin_teil(array $i): never` | 479 | Nimmt ein Stück einer großen Datei an |
-| `admin_users(array $u, bool $post): never` | 485 | Konten und Rechte verwalten |
+| `icon(string $name): string` | 330 | SVG-Symbol der Werkzeugleiste |
+| `toolbar(): string` | 334 | Werkzeugleiste samt Kontextleisten für Tabelle und Bild |
+| `admin_edit(array $u, array $i): never` | 358 | Editorseite eines Eintrags |
+| `admin_save(array $u, array $old): never` | 408 | Speichert aus dem Editor: Versionsprüfung, HTML-Filter, Adresse, Status |
+| `admin_upload(array $i): never` | 483 | Nimmt ein Bild oder PDF zu einem Eintrag an |
+| `admin_teil(array $i): never` | 488 | Nimmt ein Stück einer großen Datei an |
+| `admin_users(array $u, bool $post): never` | 494 | Konten und Rechte verwalten |
 
 ## core/app.php
 
@@ -69,17 +69,21 @@ Benutzer, Rollen, Anmeldung. data/users.php ist PHP, damit es nie als Text ausge
 
 ## core/bloecke.php
 
-Blöcke: Eine Seite besteht aus frei sortierbaren Abschnitten. Jede Blockart ist nur eine Feldbeschreibung (core/felder.php) und eine Vorlage snippets/block-<art>.php. Themes ergänzen eigene Arten über die Seitentypen. Ohne gespeicherte Blöcke gilt wie bisher: ein Textblock und darunter die Seitengalerie.
+Blöcke: Eine Seite besteht aus frei sortierbaren Abschnitten. Jede Blockart ist nur eine Feldbeschreibung (core/felder.php) und eine Vorlage snippets/block-<art>.php. Themes ergänzen eigene Arten über die Seitentypen. Ohne gespeicherte Blöcke gilt wie bisher: ein Textblock und darunter die Seitengalerie. Layout: Blöcke mit "breite" stehen nebeneinander, ein Block mit "innen" enthält unter "bloecke" weitere Blöcke.
 
 | Funktion | Zeile | Aufgabe |
 |---|---:|---|
-| `bloecke(array $item): array` | 18 | Die Blöcke eines Eintrags, auch für Seiten ohne gespeicherte Blöcke |
-| `bloecke_pruefen(array $arten, array $eingabe, array $bilder, array $dateien, callable $html, array $alt = []): array\|string` | 22 | Prüft die Blöcke aus dem Editor. $html säubert Textfelder. Gibt Fehlermeldung oder Liste zurück. |
-| `bloecke_noetig(array $bloecke): bool` | 45 | Braucht es das Feld "Bloecke"? Ein Textblock mit Seitengalerie am Ende ist der Normalfall ohne. |
-| `werte_flach(array $daten): array` | 48 | Alle Werte aus Blöcken oder Feldern, außer Blockart und Text. Darunter sind die ausgewählten Dateien, egal wie ein Theme seine Felder nennt. |
-| `datei_verwendet(array $item, string $file): bool` | 57 | Ist die Datei auf der veröffentlichten Seite zu sehen? |
-| `bloecke_text(string $json): string` | 67 | Text der Blöcke außerhalb der Textfelder, für die Suche |
-| `bloecke_html(array $item): string` | 76 | Alle Blöcke als HTML |
+| `bloecke_flach(array $bloecke, bool $ganz = false): array` | 25 | Alle Blöcke hintereinander, auch die in Abschnitten. $ganz: Abschnitte samt ihrem Inhalt |
+| `bloecke_texte(array $bloecke, callable $f): array` | 31 | Wendet $f auf jeden Text der Blöcke an, auch in Abschnitten |
+| `bloecke(array $item): array` | 39 | Die Blöcke eines Eintrags, auch für Seiten ohne gespeicherte Blöcke |
+| `bloecke_pruefen(array $arten, array $eingabe, array $bilder, array $dateien, callable $html, array $alt = []): array\|string` | 43 | Prüft die Blöcke aus dem Editor. $html säubert Textfelder. Gibt Fehlermeldung oder Liste zurück. |
+| `bloecke_ebene(array $arten, array $eingabe, array $bilder, array $dateien, callable $html, array &$alt, int $tiefe): array\|string` | 48 | Eine Ebene davon. $alt sind die noch nicht zugeordneten gespeicherten Blöcke. |
+| `bloecke_noetig(array $bloecke): bool` | 81 | Braucht es das Feld "Bloecke"? Ein Textblock mit Seitengalerie am Ende ist der Normalfall ohne. |
+| `werte_flach(array $daten): array` | 84 | Alle Werte aus Blöcken oder Feldern, außer Blockart und Text. Darunter sind die ausgewählten Dateien, egal wie ein Theme seine Felder nennt. |
+| `datei_verwendet(array $item, string $file): bool` | 93 | Ist die Datei auf der veröffentlichten Seite zu sehen? |
+| `bloecke_text(string $json): string` | 103 | Text der Blöcke außerhalb der Textfelder, für die Suche |
+| `bloecke_html(array $item): string` | 112 | Alle Blöcke als HTML |
+| `tabelle_zahlen(string $html): string` | 154 | Datentabelle: Spalten, in denen nur Zahlen stehen, bekommen die Klasse "zahl" |
 
 ## core/dateien.php
 
@@ -202,26 +206,26 @@ Ablage wie bei Kirby: ein Ordner je Eintrag, Text und Bilder zusammen. content/1
 | `fields_write(string $file, array $fields): void` | 48 | Felder im Textformat speichern ("----" im Inhalt wird maskiert) |
 | `locked(callable $fn): mixed` | 57 | Führt die Funktion unter einer exklusiven Dateisperre aus (gegen gleichzeitiges Speichern) |
 | `item_read(string $rel): ?array` | 63 | Alles über einen Eintrag steht im Ordnernamen (Platz, Entwurf) und in der Textdatei. |
-| `ensure_archive(): void` | 111 | Legt die Artikelübersicht an, falls sie fehlt (Modul Archiv) |
-| `archive_page(): ?array` | 121 | Die Seite mit Vorlage "artikel" oder null |
-| `item_get(string $id): ?array` | 123 | Eintrag samt Text und Bildern zu einer Id |
-| `item_meta(array $i): array` | 128 | Kurzfassung eines Eintrags für den Index |
-| `index_scan(string $rel, array &$all): void` | 137 | Liest einen Ordnerbaum in den Index ein |
-| `index_save(array $all): void` | 144 | Index speichern und die Suche als veraltet markieren |
-| `visible(array $meta): bool` | 149 | Öffentlich sichtbar: selbst online und alle übergeordneten Seiten auch |
-| `index_rebuild(): array` | 158 | Index vollständig aus content/ neu aufbauen |
-| `items(?string $type = null): array` | 160 | Alle Einträge aus dem Index, neueste zuerst |
-| `item_path(array $i): string` | 171 | Wohin gehört der Ordner? |
-| `item_put(array $i): void` | 183 | Eintrag speichern: Ordner anlegen oder verschieben, Textdateien und Index schreiben |
-| `item_schreiben(array $i): void` | 191 | Die eigentliche Arbeit von item_put |
-| `item_delete(string $id): void` | 238 | Eintrag in den Papierkorb content/_trash verschieben |
-| `slugify(string $t): string` | 246 | Titel zu Adressbestandteil (Umlaute ausgeschrieben) |
-| `unique_slug(string $title, array $item): string` | 251 | Artikel: eindeutig unter allen Artikeln. Seiten: eindeutig unter den Geschwistern. |
-| `children(string $parent): array` | 261 | Kinder einer Seite ('' = oberste Ebene) in Menüreihenfolge |
-| `page_path(array $m): string` | 267 | Adresse einer Seite aus den Kurznamen ihrer Elternseiten |
-| `e(?string $s): string` | 274 | HTML maskieren |
-| `not_found(): never` | 276 | Antwortet mit 404 und beendet |
-| `item_url(array $m): string` | 278 | Öffentliche Adresse eines Eintrags |
+| `ensure_archive(): void` | 110 | Legt die Artikelübersicht an, falls sie fehlt (Modul Archiv) |
+| `archive_page(): ?array` | 120 | Die Seite mit Vorlage "artikel" oder null |
+| `item_get(string $id): ?array` | 122 | Eintrag samt Text und Bildern zu einer Id |
+| `item_meta(array $i): array` | 127 | Kurzfassung eines Eintrags für den Index |
+| `index_scan(string $rel, array &$all): void` | 136 | Liest einen Ordnerbaum in den Index ein |
+| `index_save(array $all): void` | 143 | Index speichern und die Suche als veraltet markieren |
+| `visible(array $meta): bool` | 148 | Öffentlich sichtbar: selbst online und alle übergeordneten Seiten auch |
+| `index_rebuild(): array` | 157 | Index vollständig aus content/ neu aufbauen |
+| `items(?string $type = null): array` | 159 | Alle Einträge aus dem Index, neueste zuerst |
+| `item_path(array $i): string` | 170 | Wohin gehört der Ordner? |
+| `item_put(array $i): void` | 182 | Eintrag speichern: Ordner anlegen oder verschieben, Textdateien und Index schreiben |
+| `item_schreiben(array $i): void` | 190 | Die eigentliche Arbeit von item_put |
+| `item_delete(string $id): void` | 237 | Eintrag in den Papierkorb content/_trash verschieben |
+| `slugify(string $t): string` | 245 | Titel zu Adressbestandteil (Umlaute ausgeschrieben) |
+| `unique_slug(string $title, array $item): string` | 250 | Artikel: eindeutig unter allen Artikeln. Seiten: eindeutig unter den Geschwistern. |
+| `children(string $parent): array` | 260 | Kinder einer Seite ('' = oberste Ebene) in Menüreihenfolge |
+| `page_path(array $m): string` | 266 | Adresse einer Seite aus den Kurznamen ihrer Elternseiten |
+| `e(?string $s): string` | 273 | HTML maskieren |
+| `not_found(): never` | 275 | Antwortet mit 404 und beendet |
+| `item_url(array $m): string` | 277 | Öffentliche Adresse eines Eintrags |
 
 ## core/template.php
 
@@ -264,41 +268,51 @@ Ausgenommen ist nur fertiges HTML: was der Kern als Html liefert oder was die Vo
 | `editor()` | 161 | Alles rund um den Editor eines Eintrags |
 | `state()` | 211 | Aktive Formate markieren und die Kontextleisten zeigen |
 | `place(bar, target)` | 228 | Kontextleiste an Tabelle oder Bild setzen |
-| `activate(n)` | 239 | In diesem Textfeld wird jetzt geschrieben |
-| `textfeld(html, ablegen)` | 246 | Ein neues Textfeld mit allem, was zum Schreiben gehört |
-| `restore()` | 272 | Gemerkte Textmarkierung wiederherstellen |
-| `closest(selector)` | 281 | Nächstes passendes Element um die Schreibmarke |
-| `blocks()` | 288 | Von der Markierung berührte Absätze |
-| `span(cls)` | 292 | Klasse auf den markierten Text legen oder wieder wegnehmen |
-| `table(cmd)` | 308 | Tabellenbefehle: Zeilen, Spalten, Kopfzeile |
-| `pick(img)` | 335 | Auswahl übernehmen (Auswahlfeld bzw. angeklicktes Bild) |
-| `command(cmd)` | 342 | Befehl der Werkzeugleiste ausführen |
-| `toggleSource()` | 377 | Zwischen Text und HTML-Quelltext wechseln |
-| `entry(label, fn, extra = '')` | 389 | Eintrag im Rechtsklick-Menü |
-| `fill(img)` | 397 | Rechtsklick-Menü füllen |
-| `rechtsklick(n, e)` | 423 | Rechtsklick in einem Textfeld |
-| `button(label, title, fn)` | 450 | Schaltfläche erzeugen |
-| `reorder(from, to)` | 452 | Galeriebild verschieben |
-| `toText(file, r)` | 458 | Galeriebild in den Text setzen |
-| `ohne(daten, file)` | 473 | Nimmt eine entfernte Datei aus allen Auswahlen |
-| `verwendet(file)` | 482 | Alle Blöcke, die eine Datei verwenden, sowie Bilder im Text |
-| `austragen(file)` | 494 | Datei aus allen Blöcken und Texten nehmen |
-| `removeImage(b)` | 501 | Bild aus der Liste, den Blöcken und dem Text entfernen |
-| `removeDatei(d)` | 509 | Andere Datei löschen (sie wandert beim Speichern in den Papierkorb) |
-| `draw()` | 519 | Dateiliste neu zeichnen, samt den Auswahlen in den Blöcken |
-| `detail(b)` | 547 | Bilddialog mit Fokuspunkt und Unterschrift |
-| `shrink(file)` | 617 | Nur sehr große Fotos im Browser verkleinern (Qualität geht vor); alles andere geht unverändert an den Server |
-| `linkFile(file, label, at)` | 633 | PDF als Link in den Text setzen: an der gemerkten Stelle, sonst als neuen Absatz am Ende |
-| `senden(blob, name, fortschritt)` | 639 | Eine Datei senden. Was nicht in eine Anfrage passt, geht in Stücken; bei Störungen wird dort weitergemacht. |
-| `upload(files, at = null)` | 667 | Dateien nacheinander hochladen |
-| `save(status)` | 699 | Eintrag als Entwurf oder online speichern |
-| `karte(daten)` | 725 | Blöcke: Karten mit Überschrift, Sortierknöpfen und den Feldern ihrer Art |
-| `schieben(b, d)` | 744 | Block eine Stelle weiter; die Knoten werden verschoben, nicht neu gebaut |
-| `ordnen()` | 753 | Knöpfe an die Reihenfolge anpassen |
-| `feld(name, d, werte, geaendert, item)` | 785 | Felder eines Seitentyps (core/felder.php). Die Werte stehen in item.felder und gehen beim Speichern mit. |
-| `dateiwahl(name, d, werte, geaendert, item)` | 804 | Vorhandene Dateien der Seite wählen oder direkt hier hochladen; sie stehen dann auch in der Dateiliste |
-| `felderZeichnen(item, geaendert)` | 840 | Alle Felder des Seitentyps unter dem Editor aufbauen |
-| `feldOderListe(name, d, ziel, geaendert, item)` | 844 | Ein Einzelfeld oder eine Liste von Einträgen |
+| `aktiv(k, n = k?.text)` | 247 | Den Block hervorheben und ihm die Werkzeuge in den Kopf setzen; n ist das Textfeld, in dem geschrieben wird |
+| `parken()` | 267 | Werkzeuge aus dem Block nehmen, etwa bevor er verschwindet |
+| `textfeld(html, ablegen, tabelle = false)` | 274 | Ein neues Textfeld mit allem, was zum Schreiben gehört. Im Tabellenblock steht darin genau eine Tabelle. |
+| `restore()` | 316 | Gemerkte Textmarkierung wiederherstellen |
+| `closest(selector)` | 325 | Nächstes passendes Element um die Schreibmarke |
+| `blocks()` | 332 | Von der Markierung berührte Absätze |
+| `span(cls)` | 336 | Klasse auf den markierten Text legen oder wieder wegnehmen |
+| `zerlegen(t)` | 352 | Zellen aus Excel, Numbers oder einer Website: Spalten durch Tabulator, Zeilen durch Umbruch, Sonderfälle in "…" |
+| `fuellen(z, t)` | 365 | Eingefügte Zellen ab der Zelle z eintragen, die Tabelle wächst bei Bedarf |
+| `herausloesen(tab)` | 373 | Tabelle aus dem Text lösen: Der Text danach bekommt einen eigenen Block |
+| `schreibeIn(n)` | 386 | Schreibmarke in ein Textfeld setzen, bei einer Tabelle in die erste Zelle |
+| `table(cmd)` | 392 | Tabellenbefehle: Zeilen, Spalten, Kopfzeile |
+| `pick(img)` | 418 | Auswahl übernehmen (Auswahlfeld bzw. angeklicktes Bild) |
+| `command(cmd)` | 425 | Befehl der Werkzeugleiste ausführen |
+| `toggleSource()` | 467 | Zwischen Text und HTML-Quelltext wechseln |
+| `entry(label, fn, extra = '')` | 479 | Eintrag im Rechtsklick-Menü |
+| `fill(img)` | 487 | Rechtsklick-Menü füllen |
+| `rechtsklick(n, e)` | 513 | Rechtsklick in einem Textfeld |
+| `button(label, title, fn)` | 540 | Schaltfläche erzeugen |
+| `reorder(from, to)` | 542 | Galeriebild verschieben |
+| `toText(file, r)` | 548 | Galeriebild in den Text setzen |
+| `ohne(daten, file)` | 563 | Nimmt eine entfernte Datei aus allen Auswahlen |
+| `verwendet(file)` | 572 | Alle Blöcke, die eine Datei verwenden, sowie Bilder im Text |
+| `austragen(file)` | 584 | Datei aus allen Blöcken und Texten nehmen |
+| `removeImage(b)` | 591 | Bild aus der Liste, den Blöcken und dem Text entfernen |
+| `removeDatei(d)` | 599 | Andere Datei löschen (sie wandert beim Speichern in den Papierkorb) |
+| `draw()` | 609 | Dateiliste neu zeichnen, samt den Auswahlen in den Blöcken |
+| `detail(b)` | 637 | Bilddialog mit Fokuspunkt und Unterschrift |
+| `shrink(file)` | 707 | Nur sehr große Fotos im Browser verkleinern (Qualität geht vor); alles andere geht unverändert an den Server |
+| `linkFile(file, label, at)` | 723 | PDF als Link in den Text setzen: an der gemerkten Stelle, sonst als neuen Absatz am Ende |
+| `senden(blob, name, fortschritt)` | 729 | Eine Datei senden. Was nicht in eine Anfrage passt, geht in Stücken; bei Störungen wird dort weitergemacht. |
+| `upload(files, at = null)` | 757 | Dateien nacheinander hochladen |
+| `save(status)` | 789 | Eintrag als Entwurf oder online speichern |
+| `karte({ bloecke: innen, ...daten })` | 827 | Karte eines Blocks mit Kopfzeile und den Feldern ihrer Art |
+| `aufklappen(e, ...teile)` | 852 | Menü an einem Knopf öffnen |
+| `wahl(label, an, fn)` | 860 | Menüeintrag, der die geltende Wahl mit einem Haken zeigt |
+| `mitSymbol(symbol, label, fn)` | 862 | Menüeintrag mit vorangestelltem Symbol |
+| `einfuegen(e, ebene, setzen, breite = '')` | 864 | Auswahl neuer Blöcke. setzen(karten) fügt sie ein, breite gilt neben einem schmaleren Block. |
+| `dazu(ebene)` | 880 | Knopf am Ende einer Ebene; auf der Seite kommt Neues vor die Seitengalerie |
+| `packen(k)` | 887 | Block in einen neuen Abschnitt setzen, der seine Breite übernimmt |
+| `blockmenue(k)` | 892 | Menü eines Blocks |
+| `feld(name, d, werte, geaendert, item)` | 944 | Felder eines Seitentyps (core/felder.php). Die Werte stehen in item.felder und gehen beim Speichern mit. |
+| `dateiwahl(name, d, werte, geaendert, item)` | 963 | Vorhandene Dateien der Seite wählen oder direkt hier hochladen; sie stehen dann auch in der Dateiliste |
+| `felderZeichnen(item, geaendert)` | 999 | Alle Felder des Seitentyps unter dem Editor aufbauen |
+| `feldOderListe(name, d, ziel, geaendert, item)` | 1003 | Ein Einzelfeld oder eine Liste von Einträgen |
 
 ## modules/archiv/module.php
 

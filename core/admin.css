@@ -74,11 +74,9 @@
     #meldung { flex: 1; color: var(--leise); }
     .spalten { display: grid; grid-template-columns: minmax(0, 1fr) clamp(19rem, 30%, 32rem); gap: 1.5rem; align-items: start; }
     .titel { font-size: 1.6rem; font-weight: 700; border: 0; border-bottom: 2px solid var(--tinte); padding: .3rem 0; margin-bottom: 1rem; }
-    /* Die Leiste klebt nur, solange das Textfeld zu sehen ist: sie ist in .textfeld eingesperrt */
-    .textfeld { border: 1px solid var(--linie); }
     .textfeld { position: relative; }
-    .werkzeuge { position: sticky; top: calc(var(--kopf) + var(--aktionen)); z-index: 5; display: flex; flex-wrap: wrap; row-gap: 2px; background: var(--flaeche); border-bottom: 2px solid var(--tinte); padding: 4px; }
-    .gruppe { display: flex; align-items: center; padding: 0 3px; border-right: 1px solid var(--linie); } .gruppe:last-child { border: 0; margin-left: auto; }
+    .werkzeuge { display: flex; }
+    .gruppe { display: flex; align-items: center; padding: 0 3px; border-right: 1px solid var(--linie); }
     :is(.werkzeuge, .kontext) :is(button, summary) { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 5px; border: 0; background: none; color: var(--tinte); cursor: pointer; }
     :is(.werkzeuge, .kontext) :is(button, summary):hover { background: var(--hauch); color: var(--akzent); }
     .werkzeuge button[aria-pressed=true] { background: var(--tinte); color: #fff; }
@@ -101,7 +99,7 @@
     .auswahl > .liste button { display: block; height: auto; padding: .45rem .7rem; border: 0; text-align: left; white-space: pre; font-weight: 400; justify-content: flex-start; }
     .auswahl > .liste button:is(:hover, :focus-visible) { background: var(--hauch); color: var(--akzent); }
     .auswahl > .liste button[aria-selected=true] { background: var(--frisch); color: var(--tinte); font-weight: 600; }
-    .werkzeuge .auswahl > button.wahl { min-width: 12rem; height: 30px; padding: 0 .6rem; background: var(--hauch); font-size: .9rem; justify-content: space-between; }
+    .werkzeuge .auswahl > button.wahl { min-width: 8.5rem; height: 30px; padding: 0 .6rem; background: var(--hauch); font-size: .9rem; justify-content: space-between; }
     .werkzeuge .auswahl > .liste button { font-size: .9rem; min-height: 30px; }
     .suche .auswahl { display: inline-block; }
     .textblock, #quelle { min-height: 8rem; width: 100%; padding: .6rem 1.1rem; border: 0; font-size: 1rem; line-height: 1.65; overflow-x: auto; }
@@ -147,9 +145,6 @@
     main { padding: 1rem .8rem 3rem; } .wer { display: none; }
     .aktionen { position: static; margin: -1rem -.8rem 1rem; padding: .6rem .8rem; }
     #meldung { flex-basis: 40%; }
-    .werkzeuge { top: var(--kopf); }
-    .gruppe:last-child { margin-left: 0; }
-    .klapp { position: static; } .klapp > div { left: 4px; top: auto; }
 }
 
 /* Ein Aussehen für alle Knöpfe, egal ob <button>, <a> oder <label> */
@@ -206,8 +201,6 @@
 }
 :root:root {
     input, select, textarea, .auswahl > button.wahl { border-color: var(--rand); }
-    .textfeld { border: 1px solid var(--rand); border-radius: var(--r); }
-    .textfeld:has(.textblock:focus, #quelle:focus) { border-color: var(--akzent); box-shadow: 0 0 0 1px var(--akzent); }
     .textblock:focus-visible, #quelle:focus-visible { outline: 0; }
     .textblock, #quelle { border-radius: 0 0 5px 5px; }
     .textblock :is(td, th) { border: 1px solid var(--rand); }
@@ -228,7 +221,7 @@
 }
 :root:root {
     .rand section:first-child { border-top: 0; }
-    .werkzeuge { background: var(--hauch); border-bottom: 1px solid var(--knopf); border-radius: 5px 5px 0 0; padding: 5px; gap: 2px 8px; }
+    .werkzeuge { gap: 6px; }
     .gruppe { border-right: 0; padding: 0; }
     main :is(.werkzeuge, .kontext) :is(button, summary) { min-height: 30px; }
     .werkzeuge .auswahl > button.wahl { background: #fff; border: 1px solid var(--rand); }
@@ -369,9 +362,6 @@
     }
 }
 :root:root #meldung.fehler { color: var(--fehler); }
-/* Textfeld zurückhaltend: Linie wie die Karten, beim Schreiben nur etwas dunkler */
-:root:root .textfeld { border-color: var(--trenn); }
-:root:root .textfeld:has(.textblock:focus, #quelle:focus) { border-color: var(--rand); box-shadow: none; }
 :root:root .titel { border-bottom-color: var(--trenn); }
 #ergebnis { transition: opacity .15s .2s; } #ergebnis.laedt { opacity: .5; }
 /* Anmeldung */
@@ -412,16 +402,63 @@
 .feldraster { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 .8rem; padding: .6rem .8rem 0; }
 .eintrag-felder .knoepfe { padding: .6rem .8rem; display: flex; gap: .4rem; }
 
-/* Blöcke */
-.block + .block { border-top: 1px solid var(--linie); }
-.block > header { display: flex; align-items: center; gap: .3rem; padding: .35rem .6rem; background: var(--hauch); }
-.block > header b { flex: 1; font-size: .8rem; color: var(--leise); }
-.block > header button { min-height: 2rem; min-width: 2rem; padding: 0 .4rem; }
-.blockinhalt > :not(.textblock, #quelle) { margin: .7rem 1.1rem; }
-.blockinhalt .textblock:only-child { min-height: 14rem; }
-.blockinhalt #quelle { min-height: 14rem; }
+/* Blöcke: Karten in einem Raster aus zwölf Spalten. Abschnitte enthalten wieder ein Raster. */
+.textfeld { container-type: inline-size; --oben: calc(var(--kopf) + var(--aktionen)); }
+.ebene { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.6rem 1.2rem; align-items: start; }
+.blockkarte { grid-column: span 12; position: relative; min-width: 0; container-type: inline-size; background: var(--flaeche); border: 1px solid var(--knopf); border-radius: 8px; }
+.blockkarte:hover { border-color: var(--rand); }
+.blockkarte.aktiv { border-color: var(--akzent); box-shadow: 0 0 0 1px var(--akzent); }
+.blockkarte:is(.aktiv, :has(.aktiv)) { z-index: 3; }
+.blockkarte.zieht { opacity: .45; }
+@container (min-width: 28rem) {
+    .blockkarte[data-breite="1-4"] { grid-column: span 3; } .blockkarte[data-breite="1-3"] { grid-column: span 4; }
+    .blockkarte[data-breite="1-2"] { grid-column: span 6; } .blockkarte[data-breite="2-3"] { grid-column: span 8; } .blockkarte[data-breite="3-4"] { grid-column: span 9; }
+}
+/* Kopf: Griff, Symbol und Name, Werkzeuge des aktiven Blocks, Breite, Menü. Bleibt bei langen Texten stehen. */
+.blockkarte > header { position: sticky; top: var(--oben); z-index: 2; display: flex; align-items: center; gap: .3rem; height: 2.6rem; padding: 0 .4rem; background: var(--hauch); border-bottom: 1px solid var(--trenn); border-radius: 7px 7px 0 0; }
+.blockkarte:has(> .blockinhalt > .ebene) > header { position: relative; top: 0; }
+.blockkarte.aktiv > header { background: #eaf2fb; border-bottom-color: #b9d2ec; }
+.blockkarte > header .griff { display: inline-flex; cursor: grab; touch-action: none; user-select: none; color: var(--leise); }
+.blockname { display: inline-flex; align-items: center; gap: .4rem; flex: 1 1 0; min-width: 1.2rem; overflow: hidden; color: var(--leise); }
+.blockname svg { flex: none; } .blockname b { font-size: .85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aktiv > header .blockname { color: #165a9f; }
+.blockkarte > header:has(.blockleiste) .blockname { flex: none; } .blockkarte > header:has(.blockleiste) .blockname b { display: none; }
+:root:root .blockkarte > header > button { min-height: 1.9rem; min-width: 1.9rem; padding: 0 .4rem; border-color: transparent; background: none; font-size: .85rem; }
+:root:root .blockkarte > header > button:hover { background: #0000000f; }
+.blockleiste { flex: 1; display: flex; align-items: center; gap: 6px; }
+.blockleiste[hidden] { display: none; }
+:root:root .werkzeuge .auswahl > button.wahl { margin: 0; }
+.werkzeuge.zelle .nurtext { display: none; }
+.klapp .reihe { display: flex; } .klapp .reihe button { flex: 1; justify-content: center !important; }
+:root:root .kontext.fest { position: static; padding: 0 0 0 6px; background: none; box-shadow: none; border-left: 1px solid var(--knopf); border-radius: 0; }
+:root:root .kontext.fest button { color: var(--tinte); } :root:root .kontext.fest button:hover { background: #e4e3df; color: var(--tinte); }
+.kontext.fest hr { background: var(--knopf); } .kontext.fest :is([data-cmd=table-del], [data-cmd=table-block]) { display: none; }
+@container (max-width: 31rem) {   /* zu schmal für die Werkzeuge: Sie schweben über dem Block, damit nichts verrutscht */
+    .blockleiste { position: absolute; bottom: calc(100% + 5px); left: 0; width: max-content; max-width: calc(100vw - 1.6rem); flex-wrap: wrap; padding: 4px 6px; background: var(--flaeche); border: 1px solid var(--akzent); border-radius: var(--r); box-shadow: 0 6px 20px #0f0f0f29; }
+    .blockleiste .werkzeuge { flex-wrap: wrap; }
+    .blockkarte.aktiv > header { top: calc(var(--oben) + var(--leiste, 0px)); }   /* Platz für die Leiste über dem Kopf */
+    .blockkarte > header:has(.blockleiste) .blockname { flex: 1 1 0; } .blockkarte > header:has(.blockleiste) .blockname b { display: inline; }
+}
+.blockinhalt > :not(:where(.textblock, #quelle)) { margin: .7rem 1rem; }
+.blockinhalt > .ebene.ebene { margin-bottom: 1.6rem; }
+:root:root .blockinhalt > :is(.textblock, #quelle) { min-height: 4rem; padding: .3rem 1rem; border-radius: 0 0 7px 7px; }
+.ebene > .karte-text:only-child .textblock, #bloecke > .karte-text:first-child:has(+ .karte-seitengalerie:last-child) .textblock { min-height: 14rem !important; }
+.karte-tabelle .textblock table { width: 100%; }
+.karte-abschnitt { background: #fbfbfa; }
+/* Einfügen: zwischen den Blöcken bzw. am rechten Rand schmaler Blöcke */
+:root:root .plus { position: absolute; z-index: 1; left: 50%; bottom: -1.5rem; transform: translateX(-50%); min-height: 0; width: 2.4rem; height: 1.35rem; padding: 0; border: 1px solid var(--trenn); border-radius: 99px; background: var(--flaeche); color: var(--leise); font-size: .85rem; line-height: 1; }
+:root:root .plus:is(:hover, :focus-visible) { background: var(--akzent); border-color: var(--akzent); color: #fff; }
+:root:root .blockkarte[data-breite=""]:last-child > .plus { display: none; }   /* darunter steht schon „＋ Block“ */
+:root:root .dazu { display: flex; width: calc(100% - 2rem); min-height: 2.4rem; border: 1px dashed var(--rand); background: none; color: var(--leise); }
+:root:root #neuerblock .dazu { width: 100%; margin-top: 1.6rem; }
+:root:root .dazu:hover { border-color: var(--akzent); color: var(--akzent); background: none; }
+/* Ziel beim Ziehen */
+.blockkarte[data-drop=before] { box-shadow: 0 -6px 0 -1px var(--akzent); } .blockkarte[data-drop=after] { box-shadow: 0 6px 0 -1px var(--akzent); }
+.blockkarte[data-drop=links] { box-shadow: -6px 0 0 -1px var(--akzent); } .blockkarte[data-drop=rechts] { box-shadow: 6px 0 0 -1px var(--akzent); }
+.blockkarte[data-drop=inside] { outline: 3px solid var(--akzent); outline-offset: -3px; }
+.rechtsklick > section > button.symbol { justify-content: flex-start; gap: .6rem; } .rechtsklick .symbol span { display: inline-flex; color: var(--leise); }
+@media (max-width: 48rem) { .textfeld { --oben: var(--kopf); } }
 .blockinhalt .feldliste h2 { margin-top: 0; }
-#neuerblock { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .7rem; }
 .wahltitel { display: block; font-size: .8rem; font-weight: 600; color: var(--leise); margin-bottom: .3rem; }
 .kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: .4rem; margin-bottom: .5rem; }
 .kacheln .kachel { position: relative; padding: 0; border: 3px solid transparent; aspect-ratio: 1; opacity: .55; }
@@ -435,7 +472,4 @@
 #dateiliste li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .25rem; padding: .5rem 0; border-top: 1px solid var(--linie); }
 #dateiliste input { grid-column: 1 / -1; width: 100%; }
 #dateiliste small { align-self: center; color: var(--leise); }
-#neuerblock .mehr { display: contents; }
-#neuerblock .mehr > summary { cursor: pointer; padding: .3rem .6rem; color: var(--leise, #777); list-style: none; }
-#neuerblock .mehr > summary::after { content: ' ▾'; }
 .karte.fassung { max-width: 40rem; margin-bottom: .8rem; } .fassung .knoepfe { flex-wrap: wrap; }

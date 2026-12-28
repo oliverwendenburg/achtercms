@@ -183,7 +183,7 @@ function editor() {
         remember();
         const v = verlaeufe.get(text);
         if (!v || v.stand[v.at + d] === undefined) return;
-        v.at += d; text.innerHTML = v.stand[v.at]; range = null; pick(null); tableTools.hidden = true; changed();
+        v.at += d; text.innerHTML = v.stand[v.at]; range = null; pick(null); tabelleWeg(); changed();
     };
     const reset = document.getElementById('zurueck');
     const changed = () => { dirty = true; reset.disabled = false; msg.textContent = 'Nicht gespeichert'; msg.classList.remove('fehler'); };
@@ -221,31 +221,59 @@ function editor() {
             if (name === 'span') on = !!closest('span.' + value);
             if (on !== null) b.setAttribute('aria-pressed', on);
         });
-        toolbar.querySelector('[data-cmd=unlink]').disabled = !closest('a');
-        place(tableTools, cell?.closest('table'));
+        toolbar.querySelector('[data-cmd=link]').setAttribute('aria-pressed', !!closest('a'));
+        if (!text.tabelle) place(tableTools, cell?.closest('table'));
     }
     // Kontextleiste an Tabelle oder Bild setzen
     function place(bar, target) {
         bar.hidden = !target || !source.hidden;
         if (bar.hidden) return;
         const t = target.getBoundingClientRect(), b = box.getBoundingClientRect();
-        bar.style.top = `${Math.max(toolbar.offsetHeight, t.top - b.top - bar.offsetHeight - 4)}px`;
+        bar.style.top = `${Math.max(0, t.top - b.top - bar.offsetHeight - 4)}px`;
         bar.style.left = `${Math.max(4, Math.min(t.left - b.left, b.width - bar.offsetWidth - 4))}px`;
     }
     // Aufklappmenüs schließen, sobald man woanders klickt
     document.addEventListener('pointerdown', e => form.querySelectorAll('details.klapp[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
     form.querySelectorAll('.klapp summary').forEach(s => s.addEventListener('mousedown', e => e.preventDefault()));
-    // In diesem Textfeld wird jetzt geschrieben
-    function activate(n) {
-        if (text === n) return;
-        if (!source.hidden) toggleSource();
-        remember(); pick(null); tableTools.hidden = true;
-        text = n; range = null;
+    form.querySelectorAll('.klapp').forEach(d => d.addEventListener('toggle', () => {   // nicht über den Rand hinaus
+        const n = d.lastElementChild; n.style.left = '0';
+        if (d.open) n.style.left = `${Math.min(0, innerWidth - 12 - n.getBoundingClientRect().right)}px`;
+    }));
+    // Tabellenleiste ausblenden, außer im Tabellenblock: dort gehört sie zum Kopf
+    const tabelleWeg = () => { tableTools.hidden = !text?.tabelle; };
+    let aktuell = null;
+    const leiste = el('div', { className: 'blockleiste', hidden: true }); box.append(leiste); leiste.append(toolbar); toolbar.hidden = false;
+    // Den Block hervorheben und ihm die Werkzeuge in den Kopf setzen; n ist das Textfeld, in dem geschrieben wird
+    function aktiv(k, n = k?.text) {
+        if (n && n !== text) {
+            if (!source.hidden) toggleSource();
+            remember(); pick(null); text = n; range = null;
+        }
+        if (k === aktuell) return;
+        parken();
+        aktuell = k;
+        if (!k) return;
+        k.classList.add('aktiv');
+        if (!n) return;
+        leiste.hidden = false; toolbar.classList.toggle('zelle', !!n.tabelle);
+        if (n.tabelle) { leiste.append(tableTools); tableTools.classList.add('fest'); tableTools.style.cssText = ''; tableTools.hidden = false; }
+        k.kopf.children[1].after(leiste);
+        // In schmalen Blöcken schwebt die Leiste darüber und darf nicht aus der Spalte ragen
+        leiste.style.left = '0';
+        leiste.style.left = `${Math.min(0, box.getBoundingClientRect().right - leiste.getBoundingClientRect().right)}px`;
+        k.style.setProperty('--leiste', `${leiste.offsetHeight + 8}px`);
     }
-    // Ein neues Textfeld mit allem, was zum Schreiben gehört
-    function textfeld(html, ablegen) {
-        const n = el('div', { className: 'textblock', contentEditable: 'true', innerHTML: html.trim() || '<p><br></p>' });
-        n.setAttribute('aria-label', 'Text');
+    // Werkzeuge aus dem Block nehmen, etwa bevor er verschwindet
+    function parken() {
+        aktuell?.classList.remove('aktiv'); aktuell?.style.removeProperty('--leiste'); aktuell = null;
+        leiste.hidden = true; box.append(leiste); tableTools.classList.remove('fest'); tableTools.hidden = true; box.append(tableTools);
+    }
+    const activate = n => aktiv(n.closest('.blockkarte'), n);
+    const LEERE_TABELLE = '<table><tbody><tr>' + '<th><br></th>'.repeat(3) + '</tr>' + ('<tr>' + '<td><br></td>'.repeat(3) + '</tr>').repeat(2) + '</tbody></table>';
+    // Ein neues Textfeld mit allem, was zum Schreiben gehört. Im Tabellenblock steht darin genau eine Tabelle.
+    function textfeld(html, ablegen, tabelle = false) {
+        const n = el('div', { className: 'textblock', contentEditable: 'true', tabelle, innerHTML: html.trim() || (tabelle ? LEERE_TABELLE : '<p><br></p>') });
+        n.setAttribute('aria-label', tabelle ? 'Tabelle' : 'Text');
         verlaeufe.set(n, { stand: [n.innerHTML], at: 0 });
         n.lesen = () => {
             const copy = n.cloneNode(true);
@@ -254,14 +282,30 @@ function editor() {
             ablegen(copy.textContent.trim() || copy.querySelector('img,hr,table') ? copy.innerHTML : '');
         };
         n.addEventListener('focus', () => activate(n));
-        n.addEventListener('input', () => { activate(n); clearTimeout(timer); timer = setTimeout(remember, 500); });
+        n.addEventListener('input', () => {
+            activate(n);
+            if (tabelle && !n.querySelector('td,th')) { const v = verlaeufe.get(n); n.innerHTML = v.stand[v.at]; range = null; }
+            clearTimeout(timer); timer = setTimeout(remember, 500);
+        });
         n.addEventListener('keydown', e => {
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); step(e.shiftKey ? 1 : -1); }
+            const z = (e.key === 'Tab' || e.key === 'Enter') && closest('td,th');
+            if (!z) return;
+            if (e.key === 'Enter') { if (!closest('li')) { e.preventDefault(); document.execCommand('insertLineBreak'); } return; }
+            // Tab springt zur nächsten Zelle und legt am Ende eine Zeile an
+            const zellen = () => [...z.closest('table').querySelectorAll('td,th')];
+            const i = zellen().indexOf(z) + (e.shiftKey ? -1 : 1);
+            if (i < 0) return;
+            e.preventDefault();
+            if (!zellen()[i]) { remember(); table('row+'); edited(); }
+            range = document.createRange(); range.selectNodeContents(zellen()[i]); restore();
         });
         // Einfügen nur als reiner Text: keine Word-Formatierungen
         n.addEventListener('paste', e => {
             e.preventDefault();
-            document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+            const t = e.clipboardData.getData('text/plain'), z = closest('td,th');
+            if (z && (t.includes('\t') || (tabelle && t.trim().includes('\n')))) { remember(); fuellen(z, t); edited(); }
+            else document.execCommand('insertText', false, t);
         });
         n.addEventListener('click', e => { activate(n); pick(e.target.tagName === 'IMG' ? e.target : null); if (e.target.closest('a')) e.preventDefault(); });
         n.addEventListener('contextmenu', e => rechtsklick(n, e));
@@ -304,15 +348,54 @@ function editor() {
             else if (!off && !old) { const s = el('span', { className: cls }); n.replaceWith(s); s.append(n); }
         }
     }
+    // Zellen aus Excel, Numbers oder einer Website: Spalten durch Tabulator, Zeilen durch Umbruch, Sonderfälle in "…"
+    function zerlegen(t) {
+        const zeilen = [['']]; let zitat = false;
+        for (const [m] of t.replace(/\r\n?/g, '\n').replace(/\n+$/, '').matchAll(/""|"|\t|\n|[^"\t\n]+/g)) {
+            const z = zeilen.at(-1), leer = z.at(-1) === '';
+            if (zitat) { if (m === '"') zitat = false; else z[z.length - 1] += m === '""' ? '"' : m; }
+            else if (m === '"' && leer) zitat = true;
+            else if (m === '\t') z.push('');
+            else if (m === '\n') zeilen.push(['']);
+            else if (m !== '""' || !leer) z[z.length - 1] += m;
+        }
+        return zeilen;
+    }
+    // Eingefügte Zellen ab der Zelle z eintragen, die Tabelle wächst bei Bedarf
+    function fuellen(z, t) {
+        const werte = zerlegen(t), tab = z.closest('table'), y = z.parentElement.rowIndex, x = z.cellIndex;
+        while (tab.rows.length < y + werte.length) tab.rows[tab.rows.length - 1].after(el('tr', {}, el('td', {}, el('br'))));
+        const breit = Math.max(x + Math.max(...werte.map(w => w.length)), ...[...tab.rows].map(r => r.cells.length));
+        for (const r of tab.rows) while (r.cells.length < breit) r.append(el(r.cells[r.cells.length - 1].localName, {}, el('br')));
+        werte.forEach((w, i) => w.forEach((s, k) => tab.rows[y + i].cells[x + k].replaceChildren(s.trim().replace(/\s*\n\s*/g, ' ') || el('br'))));
+    }
+    // Tabelle aus dem Text lösen: Der Text danach bekommt einen eigenen Block
+    function herausloesen(tab) {
+        const feld = text, k = feld.closest('.blockkarte');
+        if (k.daten.breite && darfHinein(k, 1)) packen(k);
+        let oben = tab; while (oben.parentElement !== feld) oben = oben.parentElement;
+        const rest = el('div'); while (oben.nextSibling) rest.append(oben.nextSibling);
+        const inhalt = n => n.textContent.trim() || n.querySelector('img,hr,table');
+        const html = tab.outerHTML; tab.remove(); if (oben !== tab && !inhalt(oben)) oben.remove();
+        const neu = [karte({ typ: 'tabelle', html }), ...(inhalt(rest) ? [karte({ typ: 'text', html: rest.innerHTML })] : [])];
+        k.after(...neu);
+        if (k.daten.typ === 'text' && !inhalt(feld)) { parken(); k.remove(); }
+        schreibeIn(neu[0].text);
+    }
+    // Schreibmarke in ein Textfeld setzen, bei einer Tabelle in die erste Zelle
+    function schreibeIn(n) {
+        activate(n);
+        range = document.createRange(); range.selectNodeContents(n.querySelector('td,th') || n.lastElementChild || n); range.collapse(true);
+        restore();
+    }
     // Tabellenbefehle: Zeilen, Spalten, Kopfzeile
     function table(cmd) {
-        if (cmd === 'table') {
-            const row = '<tr><td><br></td><td><br></td><td><br></td></tr>';
-            return document.execCommand('insertHTML', false, `<table><tbody>${row}${row}</tbody></table><p><br></p>`);
-        }
         const cell = closest('td,th'); if (!cell) return;
         const tr = cell.parentElement, tab = cell.closest('table'), i = cell.cellIndex;
         const empty = (tag = 'td') => el(tag, {}, el('br'));
+        if (cmd === 'table-block') return herausloesen(tab);
+        // Im Tabellenblock bleibt immer eine Zelle übrig
+        if (text.tabelle && ((cmd === 'row-' && tab.rows.length < 2) || (cmd === 'col-' && tr.cells.length < 2))) return;
         if (cmd === 'row+') tr.after(el('tr', {}, ...[...tr.cells].map(() => empty())));
         if (cmd === 'row-above') tr.before(el('tr', {}, ...[...tr.cells].map(() => empty())));
         if (cmd === 'row-') tr.remove();
@@ -360,8 +443,15 @@ function editor() {
         if (name === 'block') document.execCommand('formatBlock', false, value);
         else if (name === 'align') blocks().forEach(b => { b.classList.remove('mitte', 'ende', 'block'); if (value) b.classList.add(value); });
         else if (name === 'span') span(value);
-        else if (name === 'table' || name === 'head' || /^(row|col|table)[+-]/.test(name)) table(name);
-        else if (name === 'link') { const url = prompt('Adresse (https://…)', 'https://'); if (url) { restore(); document.execCommand('createLink', false, url); } }
+        else if (name === 'head' || /^(row|col|table)[+-]/.test(name)) table(name);
+        else if (name === 'link') {
+            const a = closest('a'), url = prompt(a ? 'Adresse ändern (leer: Link entfernen)' : 'Adresse (https://…)', a?.getAttribute('href') || 'https://');
+            if (url === null) return;
+            restore();
+            if (a && !url.trim()) a.replaceWith(...a.childNodes);
+            else if (a) a.setAttribute('href', url.trim());
+            else if (url.trim() && url !== 'https://') document.execCommand('createLink', false, url.trim());
+        }
         else document.execCommand(name);
         edited(); state();
     }
@@ -377,7 +467,7 @@ function editor() {
     function toggleSource() {
         const open = source.hidden;
         if (open) { pick(null); source.value = text.innerHTML; text.after(source); } else { text.innerHTML = source.value; edited(); }
-        source.hidden = !open; text.hidden = open; tableTools.hidden = imageTools.hidden = true;
+        source.hidden = !open; text.hidden = open; imageTools.hidden = true; tabelleWeg();
     }
 
     // Rechtsklick im Text: Bild einfügen und formatieren. Mit ⇧ kommt das Menü des Browsers (Rechtschreibung, Einfügen).
@@ -414,8 +504,8 @@ function editor() {
                 cmd('Aufzählung', 'insertUnorderedList'), cmd('Nummerierung', 'insertOrderedList')));
             parts.push(closest('td,th')
                 ? group('Tabelle', cmd('Zeile darüber', 'row-above'), cmd('Zeile darunter', 'row+'), cmd('Spalte links', 'col-left'), cmd('Spalte rechts', 'col+'),
-                    cmd('Zeile löschen', 'row-'), cmd('Spalte löschen', 'col-'), cmd('Tabelle löschen', 'table-del'))
-                : group('Einfügen', cmd('Tabelle', 'table'), cmd('Trennlinie', 'insertHorizontalRule')));
+                    cmd('Zeile löschen', 'row-'), cmd('Spalte löschen', 'col-'), ...(text.tabelle ? [] : [cmd('Als eigenen Block herauslösen', 'table-block'), cmd('Tabelle löschen', 'table-del')]))
+                : group('Einfügen', entry('Tabelle als Block darunter', () => { const k = text.closest('.blockkarte'), n = karte({ typ: 'tabelle' }); k.after(n); changed(); schreibeIn(n.text); }), cmd('Trennlinie', 'insertHorizontalRule')));
         }
         menu.replaceChildren(...parts);
     }
@@ -481,9 +571,9 @@ function editor() {
     // Alle Blöcke, die eine Datei verwenden, sowie Bilder im Text
     function verwendet(file) {
         const orte = new Set();
-        bloecke.forEach((b, i) => {
-            if (enthaelt(b.daten, file)) orte.add(i + 1);
-            b.node.querySelectorAll('.textblock').forEach(n => {
+        karten().forEach((k, i) => {
+            if (enthaelt(k.daten, file)) orte.add(i + 1);
+            [k.text].filter(Boolean).forEach(n => {
                 if ([...n.querySelectorAll('img[data-bild]')].some(x => x.dataset.bild === file) ||
                     [...n.querySelectorAll('a[href]')].some(a => a.getAttribute('href').endsWith('/' + encodeURIComponent(file)))) orte.add(i + 1);
             });
@@ -492,7 +582,7 @@ function editor() {
     }
     // Datei aus allen Blöcken und Texten nehmen
     function austragen(file) {
-        bloecke.forEach(b => ohne(b.daten, file));
+        karten().forEach(k => ohne(k.daten, file));
         ohne(item.felder, file);
         holder.querySelectorAll('.textblock img[data-bild]').forEach(n => { if (n.dataset.bild === file) n.remove(); });
         holder.querySelectorAll('.textblock a[href]').forEach(a => { if (a.getAttribute('href').endsWith('/' + encodeURIComponent(file))) a.replaceWith(...a.childNodes); });
@@ -707,7 +797,7 @@ function editor() {
                 body: JSON.stringify({ version: item.version, status, title: form.elements.title.value, date: form.elements.date?.value,
                     parent: form.elements.parent?.value, area: form.elements.area?.value,
                     template: form.elements.template?.value, felder: item.felder,
-                    bloecke: bloecke.map(b => b.daten), images: item.images, dateien: item.dateien, loeschen }),
+                    bloecke: sammeln(holder), images: item.images, dateien: item.dateien, loeschen }),
             });
             item.version = r.version; dirty = false; reset.disabled = true; loeschen.length = 0;
             if (form.elements.parent) return location.reload();   // Seitenbaum neu aufbauen
@@ -721,63 +811,132 @@ function editor() {
         } catch (err) { msg.textContent = err.message; msg.classList.add('fehler'); }
     }
     form.querySelectorAll('[data-save]').forEach(b => b.addEventListener('click', () => save(b.dataset.save)));
-    // Blöcke: Karten mit Überschrift, Sortierknöpfen und den Feldern ihrer Art
-    function karte(daten) {
-        const art = item.arten[daten.typ];
-        const b = { daten };
-        const knopf = (zeichen, hinweis, tun) => el('button', { type: 'button', textContent: zeichen, title: hinweis, onclick: tun });
-        const hoch = knopf('↑', 'Nach oben', () => schieben(b, -1)), runter = knopf('↓', 'Nach unten', () => schieben(b, 1));
-        const inhalt = el('div', { className: 'blockinhalt' }, ...Object.entries(art?.felder || {}).map(([name, d]) => {
-            if (d.typ === 'html') return textfeld(daten[name] || '', h => { daten[name] = h; });
-            return feldOderListe(name, d, daten, changed, item);
-        }));
-        b.node = el('section', { className: 'block block-' + daten.typ },
-            el('header', {}, el('b', { textContent: art?.titel || `${daten.typ}: hier nicht verfügbar, bleibt erhalten` }), hoch, runter,
-                knopf('✕', 'Block entfernen', () => {
-                    if (daten.typ !== 'seitengalerie' && !confirm('Block entfernen? Die Dateien bleiben in der Liste.')) return;
-                    bloecke.splice(bloecke.indexOf(b), 1); b.node.remove(); pick(null); tableTools.hidden = true; changed(); ordnen();
-                })), inhalt);
-        b.hoch = hoch; b.runter = runter;
-        return b;
+    // Blöcke stehen als Karten in Ebenen (.ebene): der Seite selbst und jedem Abschnitt. Reihenfolge und Verschachtelung
+    // ergeben sich allein aus dem Dokument; an jeder Karte hängen .daten, .text (Textfeld) und .innen (Ebene eines Abschnitts).
+    const BRUCH = { '': 'voll', '1/4': '¼', '1/3': '⅓', '1/2': '½', '2/3': '⅔', '3/4': '¾' };
+    const REST = { '1/4': '3/4', '1/3': '2/3', '1/2': '1/2', '2/3': '1/3', '3/4': '1/4' };
+    const karten = () => [...holder.querySelectorAll('.blockkarte')];
+    const kinder = ebene => [...ebene.children].filter(n => n.matches('.blockkarte'));
+    const sammeln = ebene => kinder(ebene).map(k => k.innen ? { ...k.daten, bloecke: sammeln(k.innen) } : k.daten);
+    // Wie viele Abschnitte stecken ineinander, von innen und von außen gezählt?
+    const hoehe = k => k.innen ? 1 + Math.max(0, ...kinder(k.innen).map(hoehe)) : 0;
+    const tiefe = ebene => { let t = 0; for (let k = ebene.closest('.blockkarte'); k; k = k.parentElement.closest('.blockkarte')) t++; return t; };
+    const darfHinein = (k, mehr = 0, ebene = k.parentElement) => tiefe(ebene) + hoehe(k) + mehr <= item.tiefe && (k.daten.typ !== 'seitengalerie' || (!mehr && ebene === holder));
+
+    // Karte eines Blocks mit Kopfzeile und den Feldern ihrer Art
+    function karte({ bloecke: innen, ...daten }) {
+        const art = item.arten[daten.typ], fest = !art || daten.typ === 'seitengalerie';
+        const k = el('section', { className: `blockkarte karte-${daten.typ}`, daten });
+        if (innen && !art?.innen) daten.bloecke = innen;
+        const titel = art?.titel || `${daten.typ}: hier nicht verfügbar, bleibt erhalten`;
+        k.setAttribute('aria-label', titel);
+        const breite = el('button', { type: 'button', className: 'breite', title: 'Breite des Blocks', hidden: fest,
+            onclick: e => aufklappen(e, group('Breite', ...['', ...item.breiten].map(w => wahl(BRUCH[w] + (w ? '' : 'e Breite'), (daten.breite || '') === w, () => { k.setzeBreite(w); changed(); })))) });
+        k.setzeBreite = w => {
+            if (w && !fest) daten.breite = w; else delete daten.breite;
+            k.dataset.breite = (daten.breite || '').replace('/', '-'); breite.textContent = BRUCH[daten.breite || ''];
+        };
+        k.setzeBreite(daten.breite);
+        k.kopf = el('header', {}, el('span', { className: 'griff', title: 'Ziehen zum Verschieben', innerHTML: item.symbole.griff }),
+            el('span', { className: 'blockname', title: titel, innerHTML: art?.symbol || '' }, el('b', { textContent: titel })), breite,
+            el('button', { type: 'button', className: 'mehr', title: 'Block verschieben oder entfernen', innerHTML: item.symbole.mehr, onclick: e => aufklappen(e, ...blockmenue(k)) }));
+        const inhalt = Object.entries(art?.felder || {}).map(([name, d]) =>
+            d.typ === 'html' ? k.text = textfeld(daten[name] || '', h => { daten[name] = h; }, !!d.tabelle) : feldOderListe(name, d, daten, changed, item));
+        if (art?.innen) { k.innen = el('div', { className: 'ebene' }, ...(innen || []).map(b => karte(b))); inhalt.push(k.innen, dazu(k.innen)); }
+        k.append(k.kopf, el('div', { className: 'blockinhalt' }, ...inhalt));
+        if (daten.typ !== 'seitengalerie') k.append(el('button', { type: 'button', className: 'plus', textContent: '＋', title: 'Block danach einfügen',
+            onclick: e => einfuegen(e, k.parentElement, neu => k.after(...neu), REST[daten.breite]) }));
+        return k;
     }
-    // Block eine Stelle weiter; die Knoten werden verschoben, nicht neu gebaut
-    function schieben(b, d) {
-        const i = bloecke.indexOf(b), k = i + d;
-        if (!bloecke[k]) return;
-        if (!source.hidden) toggleSource();
-        [bloecke[i], bloecke[k]] = [bloecke[k], bloecke[i]];
-        if (d < 0) bloecke[k].node.before(b.node); else bloecke[k].node.after(b.node);
-        pick(null); tableTools.hidden = true; changed(); ordnen();
+    // Menü an einem Knopf öffnen
+    function aufklappen(e, ...teile) {
+        const r = e.currentTarget.getBoundingClientRect();
+        menu.replaceChildren(...teile); menu.hidden = false;
+        menu.style.left = `${Math.max(4, Math.min(r.left, innerWidth - menu.offsetWidth - 8))}px`;
+        menu.style.top = `${Math.max(4, r.bottom + 4 + menu.offsetHeight > innerHeight ? r.top - menu.offsetHeight - 4 : r.bottom + 4)}px`;
+        if (!e.detail) menu.querySelector('button')?.focus({ preventScroll: true });   // mit der Tastatur geöffnet
     }
-    // Knöpfe an die Reihenfolge anpassen
-    function ordnen() {
-        bloecke.forEach((b, i) => { b.hoch.disabled = i === 0; b.runter.disabled = i === bloecke.length - 1; });
-        toolbar.hidden = !holder.querySelector('.textblock');
-        neuerBlock.querySelector('[data-art=seitengalerie]')?.toggleAttribute('disabled', bloecke.some(b => b.daten.typ === 'seitengalerie'));
+    // Menüeintrag, der die geltende Wahl mit einem Haken zeigt
+    function wahl(label, an, fn) { const b = entry(label, fn, an ? '✓' : ''); b.setAttribute('aria-current', an); return b; }
+    // Menüeintrag mit vorangestelltem Symbol
+    function mitSymbol(symbol, label, fn) { const b = entry(label, fn); b.classList.add('symbol'); b.prepend(el('span', { innerHTML: symbol })); return b; }
+    // Auswahl neuer Blöcke. setzen(karten) fügt sie ein, breite gilt neben einem schmaleren Block.
+    function einfuegen(e, ebene, setzen, breite = '') {
+        const neu = (...daten) => {
+            const k = daten.map(d => karte(d));
+            setzen(k); changed(); draw(); aktiv(k[0]);
+            k[0].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            const t = k[0].text || k[0].querySelector('.textblock');
+            if (t) schreibeIn(t);
+        };
+        const spalten = (...b) => () => neu(...b.map(w => ({ typ: 'text', breite: w })));
+        const arten = Object.entries(item.arten).filter(([typ, a]) => a.innen ? tiefe(ebene) < item.tiefe : typ !== 'seitengalerie' || (ebene === holder && !karten().some(k => k.daten.typ === typ)));
+        const zeile = ([typ, a]) => mitSymbol(a.symbol, a.titel, () => neu({ typ, breite: typ === 'seitengalerie' ? '' : breite }));
+        aufklappen(e, group('Inhalt', ...arten.filter(([, a]) => !a.innen).map(zeile)),
+            group('Layout', ...(breite ? [] : [entry('Zwei Spalten', spalten('1/2', '1/2'), '½ ½'), entry('Drei Spalten', spalten('1/3', '1/3', '1/3'), '⅓ ⅓ ⅓'), entry('Breit und schmal', spalten('2/3', '1/3'), '⅔ ⅓')]),
+                ...arten.filter(([, a]) => a.innen).map(zeile)));
     }
-    const neuerBlock = document.getElementById('neuerblock');
-    // Selten Gebrauchtes steckt hinter „Mehr“, Text, Galerie und Blöcke des Themes stehen vorn
-    const SELTEN = ['bild', 'bildtext', 'video', 'downloads', 'liste', 'seitengalerie'];
-    const knoepfe = Object.entries(item.arten).map(([typ, art]) => {
-        const n = el('button', { type: 'button', textContent: art.titel, onclick: () => {
-            const b = karte({ typ });
-            // Die Seitengalerie bleibt am Ende, neue Blöcke kommen davor
-            const ende = typ !== 'seitengalerie' && bloecke.at(-1)?.daten.typ === 'seitengalerie' ? bloecke.length - 1 : bloecke.length;
-            if (bloecke[ende]) bloecke[ende].node.before(b.node); else holder.append(b.node);
-            bloecke.splice(ende, 0, b); changed(); ordnen(); draw();
-            b.node.scrollIntoView({ block: 'center', behavior: 'smooth' });
-            b.node.querySelector('.textblock')?.focus({ preventScroll: true });
-        } });
-        n.dataset.art = typ; return n;
+    // Knopf am Ende einer Ebene; auf der Seite kommt Neues vor die Seitengalerie
+    function dazu(ebene) {
+        return el('button', { type: 'button', className: 'dazu', textContent: '＋ Block', onclick: e => einfuegen(e, ebene, neu => {
+            const letzte = kinder(ebene).at(-1);
+            if (letzte?.daten.typ === 'seitengalerie') letzte.before(...neu); else ebene.append(...neu);
+        }) });
+    }
+    // Block in einen neuen Abschnitt setzen, der seine Breite übernimmt
+    function packen(k) {
+        const a = karte({ typ: 'abschnitt', breite: k.daten.breite });
+        k.before(a); k.setzeBreite(''); a.innen.append(k); return a;
+    }
+    // Menü eines Blocks
+    function blockmenue(k) {
+        const geschwister = kinder(k.parentElement), i = geschwister.indexOf(k), aussen = k.parentElement.closest('.blockkarte');
+        const tun = (label, fn) => entry(label, () => { if (!source.hidden) toggleSource(); pick(null); fn(); changed(); });
+        const teile = [group('Verschieben', ...(i > 0 ? [tun('Nach vorn', () => geschwister[i - 1].before(k))] : []),
+            ...(i < geschwister.length - 1 ? [tun('Nach hinten', () => geschwister[i + 1].after(k))] : []),
+            ...(aussen ? [tun('Aus dem Abschnitt heben', () => { k.setzeBreite(''); aussen.after(k); })] : []))];
+        const abschnitt = [...(item.arten.abschnitt && darfHinein(k, 1) ? [tun('In einen Abschnitt setzen', () => packen(k))] : []),
+            ...(k.innen ? [tun('Abschnitt auflösen, Inhalt behalten', () => { const inhalt = kinder(k.innen); parken(); k.before(...inhalt); k.remove(); })] : [])];
+        if (abschnitt.length) teile.push(group('Abschnitt', ...abschnitt));
+        teile.push(group('Block', entry('Entfernen', () => {
+            const frage = k.innen && kinder(k.innen).length ? 'Abschnitt mit allen Blöcken darin entfernen?' : 'Block entfernen?';
+            if (k.daten.typ !== 'seitengalerie' && !confirm(frage + ' Die Dateien bleiben in der Liste.')) return;
+            if (!source.hidden) toggleSource();
+            parken(); pick(null); k.remove(); changed();
+        })));
+        return teile.filter(n => n.children.length > 1);
+    }
+    holder.addEventListener('focusin', e => { if (!e.target.closest('.kontext')) aktiv(e.target.closest('.blockkarte')); });
+    holder.addEventListener('click', e => { const k = e.target.closest('.blockkarte'); if (k && !e.target.closest('.plus, .dazu')) aktiv(k); });
+    // Ziehen: oben und unten einreihen, am linken und rechten Rand nebeneinander stellen, über einem Abschnitt hineinlegen
+    sortable(holder, {
+        item: '.blockkarte', handle: '.griff',
+        where: (k, x, y) => {
+            const r = k.getBoundingClientRect(), fx = (x - r.left) / r.width, fy = (y - r.top) / r.height;
+            if (k.innen && y > r.top + 40 && y < r.bottom - 16 && fx > .05 && fx < .95) return 'inside';
+            if (k.daten.breite && r.width < k.parentElement.clientWidth * .9) return fx < .5 ? 'links' : 'rechts';
+            if (k.daten.typ !== 'seitengalerie' && (fx < .15 || fx > .85)) return fx < .5 ? 'links' : 'rechts';
+            return fy < .5 ? 'before' : 'after';
+        },
+        drop: (k, ziel, lage) => {
+            if (!ziel) return;
+            const ebene = lage === 'inside' ? ziel.innen : ziel.parentElement;
+            if (!darfHinein(k, 0, ebene)) { msg.textContent = 'Dieser Block passt dort nicht hinein.'; msg.classList.add('fehler'); return; }
+            if (!source.hidden) toggleSource();
+            pick(null);
+            const neben = lage === 'links' || lage === 'rechts';
+            if (neben && k.daten.typ !== 'seitengalerie') {
+                if (!ziel.daten.breite) { ziel.setzeBreite('1/2'); k.setzeBreite('1/2'); }
+                else if (!k.daten.breite || k.parentElement !== ebene) k.setzeBreite(REST[ziel.daten.breite]);
+            } else k.setzeBreite('');
+            if (lage === 'inside') ebene.append(k); else if (lage === 'before' || lage === 'links') ziel.before(k); else ziel.after(k);
+            changed();
+        },
     });
-    const mehr = el('details', { className: 'mehr' }, el('summary', { textContent: 'Mehr' }), ...knoepfe.filter(n => SELTEN.includes(n.dataset.art)));
-    mehr.addEventListener('click', e => { if (e.target.tagName === 'BUTTON') mehr.open = false; });
-    neuerBlock.append(el('b', { textContent: '＋ Block' }), ...knoepfe.filter(n => !SELTEN.includes(n.dataset.art)), mehr);
+    document.getElementById('neuerblock').append(dazu(holder));
     item.hochladen = upload;
-    const bloecke = item.bloecke.map(karte);
-    holder.append(...bloecke.map(b => b.node));
-    text = holder.querySelector('.textblock');
-    ordnen(); draw();
+    holder.append(...item.bloecke.map(b => karte(b)));
+    draw(); aktiv(karten().find(k => k.text));
     felderZeichnen(item, changed);
 }
 

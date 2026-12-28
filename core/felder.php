@@ -25,7 +25,7 @@ function seitentyp(string $name, array $gesehen = []): array {
     $eltern = $name === 'seite' || isset($gesehen[$name]) ? ['felder' => [], 'bloecke' => BLOCKARTEN] : seitentyp($t['erbt'] ?? 'seite', $gesehen + [$name => true]);
     $bloecke = ($t['bloecke'] ?? []) + $eltern['bloecke'];
     return ['titel' => $t['titel'] ?? ucfirst($name), 'felder' => felder_normal(($t['felder'] ?? []) + $eltern['felder']),
-        'bloecke' => array_map(fn($b) => ['titel' => $b['titel'] ?? 'Block', 'felder' => felder_normal($b['felder'] ?? [])], $bloecke)];
+        'bloecke' => array_map(fn($b) => ['titel' => $b['titel'] ?? 'Block', 'innen' => !empty($b['innen']), 'felder' => felder_normal($b['felder'] ?? [])], $bloecke)];
 }
 // Die wählbaren Seitentypen des Themes
 function seitentypen(): array {

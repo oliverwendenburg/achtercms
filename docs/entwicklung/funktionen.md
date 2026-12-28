@@ -17,10 +17,12 @@
 **Editor.**
 - Titel, Datum (Artikel) bzw. übergeordnete Seite und Menübereich (Seiten)
 - Überschriften, Zitat, Fett, Kursiv, Unterstrichen, rot, groß, klein, durchgestrichen, hoch, tief
-- Listen mit Einzug, Ausrichtung, Links, Trennlinie, Tabellen mit Kopfzeile, HTML-Quelltext
+- Listen mit Einzug, Ausrichtung, Links, Trennlinie, HTML-Quelltext; Seltenes steht unter "Mehr"
 - Rechtsklick-Menü, Rückgängig und Wiederholen, "Zurücksetzen" auf den gespeicherten Stand
 - Seitentyp wählen, wenn das Theme Typen beschreibt. Darunter erscheinen nach dem Speichern dessen Felder; Listeneinträge lassen sich ergänzen, sortieren und entfernen
-- Blöcke: Text, Bild, Bild mit Text, Galerie, Video oder Audio, Downloads, Liste, Seitengalerie; frei sortierbar, für Seiten und Artikel
+- Blöcke: Text, Bild, Bild mit Text, Tabelle, Galerie, Video oder Audio, Downloads, Liste, Abschnitt, Seitengalerie; für Seiten und Artikel. Jeder Block ist eine Karte, der aktive trägt die Werkzeuge
+- Layout: Breite je Block (1/4 bis 3/4 oder voll), Abschnitte mit eigenen Blöcken und Hintergrund. Anordnen durch Ziehen (am Rand eines Blocks: nebeneinander) oder über das Menü der Karte
+- Tabellen: Kopfzeile, Zeilen und Spalten, Einfügen aus Excel und Numbers, Tab springt zur nächsten Zelle; "Datentabelle" tönt Zeilen, stellt Zahlen rechts und hält die Kopfzeile fest. Tabellen in älteren Texten lassen sich als Block herauslösen
 - Dateiliste je Eintrag: Bilder, PDF, Office, OpenDocument, TXT, CSV, MP4, WebM, MP3, M4A; Upload dort oder im Block; große Dateien in Stücken bis 500 MB (`max_upload` in `config.php`, in MB)
 - Vorschau, Speichern als Entwurf, Veröffentlichen, offline nehmen
 - Schutz vor gegenseitigem Überschreiben durch eine Versionsnummer
