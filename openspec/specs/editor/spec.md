@@ -44,6 +44,13 @@ Der Editor MUST jeden Block als eigene Karte zeigen und nur dem aktiven Block We
 - **WHEN** ein Block an den linken oder rechten Rand eines anderen gezogen wird
 - **THEN** stehen beide nebeneinander
 
+### Requirement: Freien Bereich füllen
+Der Editor MUST neben Blöcken, die eine Reihe nicht ausfüllen, eine Schaltfläche zum Einfügen zeigen und dem neuen Block die passende Breite geben.
+
+#### Scenario: Block schmaler machen
+- **WHEN** ein Block allein in seiner Reihe von 1/1 auf 1/3 gestellt wird
+- **THEN** steht daneben ein ＋, und ein dort eingefügter Block bekommt die Breite 2/3
+
 ### Requirement: Tabellen bearbeiten
 Der Editor MUST aus einer Tabellenkalkulation kopierte Zellen in die Zellen einer Tabelle übernehmen und die Tabelle dabei bei Bedarf vergrößern.
 

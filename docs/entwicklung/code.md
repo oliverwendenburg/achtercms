@@ -324,12 +324,14 @@ Der Editor eines Eintrags: Blöcke, Speichern und das Zusammenspiel mit schreibe
 | `editor()` | 3 | Der Editor eines Eintrags: Blöcke, Speichern und das Zusammenspiel mit schreiben.js und dateien.js |
 | `save(status)` | 26 | Eintrag als Entwurf oder online speichern |
 | `karte({ bloecke: innen, ...daten })` | 70 | Karte eines Blocks mit Kopfzeile und den Feldern ihrer Art |
-| `einfuegen(e, ebene, setzen, breite = '')` | 95 | Auswahl neuer Blöcke. setzen(karten) fügt sie ein, breite gilt neben einem schmaleren Block. |
-| `dazu(ebene)` | 111 | Knopf am Ende einer Ebene; auf der Seite kommt Neues vor die Seitengalerie |
-| `packen(k)` | 118 | Block in einen neuen Abschnitt setzen, der seine Breite übernimmt |
-| `herausloesen(tab)` | 123 | Tabelle aus dem Text lösen: Der Text danach bekommt einen eigenen Block |
-| `tabelleNach(k)` | 136 | Leere Tabelle als Block unter die Karte k setzen |
-| `blockmenue(k)` | 141 | Menü eines Blocks |
+| `einfuegen(e, ebene, setzen, breite = '')` | 96 | Auswahl neuer Blöcke. setzen(karten) fügt sie ein, breite gilt neben einem schmaleren Block. |
+| `dazu(ebene)` | 112 | Knopf am Ende einer Ebene; auf der Seite kommt Neues vor die Seitengalerie |
+| `luecken(ebene)` | 119 | Freien Platz am Ende jeder Reihe mit einem ＋ füllen; ein Block, der dort entsteht, bekommt gleich die passende Breite |
+| `beobachten(ebene)` | 139 | Lücken nach jedem Einfügen, Verschieben und Entfernen in einer Ebene neu bestimmen |
+| `packen(k)` | 144 | Block in einen neuen Abschnitt setzen, der seine Breite übernimmt |
+| `herausloesen(tab)` | 149 | Tabelle aus dem Text lösen: Der Text danach bekommt einen eigenen Block |
+| `tabelleNach(k)` | 162 | Leere Tabelle als Block unter die Karte k setzen |
+| `blockmenue(k)` | 167 | Menü eines Blocks |
 
 ## core/felder.js
 

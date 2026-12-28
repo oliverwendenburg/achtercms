@@ -56,7 +56,7 @@ function editor() {
     form.querySelectorAll('[data-save]').forEach(b => b.addEventListener('click', () => save(b.dataset.save)));
     // Blöcke stehen als Karten in Ebenen (.ebene): der Seite selbst und jedem Abschnitt. Reihenfolge und Verschachtelung
     // ergeben sich allein aus dem Dokument; an jeder Karte hängen .daten, .text (Textfeld) und .innen (Ebene eines Abschnitts).
-    const BRUCH = { '': 'voll', '1/4': '¼', '1/3': '⅓', '1/2': '½', '2/3': '⅔', '3/4': '¾' };
+    const BRUCH = { '': '¹⁄₁', '1/4': '¼', '1/3': '⅓', '1/2': '½', '2/3': '⅔', '3/4': '¾' };
     const REST = { '1/4': '3/4', '1/3': '2/3', '1/2': '1/2', '2/3': '1/3', '3/4': '1/4' };
     const karten = () => [...holder.querySelectorAll('.blockkarte')];
     const kinder = ebene => [...ebene.children].filter(n => n.matches('.blockkarte'));
@@ -74,10 +74,11 @@ function editor() {
         const titel = art?.titel || `${daten.typ}: hier nicht verfügbar, bleibt erhalten`;
         k.setAttribute('aria-label', titel);
         const breite = el('button', { type: 'button', className: 'breite', title: 'Breite des Blocks', hidden: fest,
-            onclick: e => aufklappen(e, group('Breite', ...['', ...item.breiten].map(w => wahl(BRUCH[w] + (w ? '' : 'e Breite'), (daten.breite || '') === w, () => { k.setzeBreite(w); changed(); })))) });
+            onclick: e => aufklappen(e, group('Breite', ...['', ...item.breiten].map(w => wahl(BRUCH[w], (daten.breite || '') === w, () => { k.setzeBreite(w); changed(); })))) });
         k.setzeBreite = w => {
             if (w && !fest) daten.breite = w; else delete daten.breite;
             k.dataset.breite = (daten.breite || '').replace('/', '-'); breite.textContent = BRUCH[daten.breite || ''];
+            if (k.parentElement) luecken(k.parentElement);
         };
         k.setzeBreite(daten.breite);
         k.kopf = el('header', {}, el('span', { className: 'griff', title: 'Ziehen zum Verschieben', innerHTML: item.symbole.griff }),
@@ -85,7 +86,7 @@ function editor() {
             el('button', { type: 'button', className: 'mehr', title: 'Block verschieben oder entfernen', innerHTML: item.symbole.mehr, onclick: e => aufklappen(e, ...blockmenue(k)) }));
         const inhalt = Object.entries(art?.felder || {}).map(([name, d]) =>
             d.typ === 'html' ? k.text = text.textfeld(daten[name] || '', h => { daten[name] = h; }, !!d.tabelle) : feldOderListe(name, d, daten, changed, item));
-        if (art?.innen) { k.innen = el('div', { className: 'ebene' }, ...(innen || []).map(b => karte(b))); inhalt.push(k.innen, dazu(k.innen)); }
+        if (art?.innen) { k.innen = el('div', { className: 'ebene' }, ...(innen || []).map(b => karte(b))); beobachten(k.innen); inhalt.push(k.innen, dazu(k.innen)); }
         k.append(k.kopf, el('div', { className: 'blockinhalt' }, ...inhalt));
         if (daten.typ !== 'seitengalerie') k.append(el('button', { type: 'button', className: 'plus', textContent: '＋', title: 'Block danach einfügen',
             onclick: e => einfuegen(e, k.parentElement, neu => k.after(...neu), REST[daten.breite]) }));
@@ -113,6 +114,31 @@ function editor() {
             const letzte = kinder(ebene).at(-1);
             if (letzte?.daten.typ === 'seitengalerie') letzte.before(...neu); else ebene.append(...neu);
         }) });
+    }
+    // Freien Platz am Ende jeder Reihe mit einem ＋ füllen; ein Block, der dort entsteht, bekommt gleich die passende Breite
+    function luecken(ebene) {
+        const spalten = b => { const [z, n] = (b || '1/1').split('/'); return 12 * z / n; }, soll = new Map(), reihe = kinder(ebene);
+        let belegt = 0;
+        reihe.forEach((k, i) => {
+            belegt += spalten(k.daten.breite);
+            const naechste = reihe[i + 1];
+            if (naechste && belegt + spalten(naechste.daten.breite) <= 12) return;
+            const passt = item.breiten.filter(b => spalten(b) <= 12 - belegt).sort((a, b) => spalten(b) - spalten(a))[0];
+            if (passt) soll.set(k, passt);
+            belegt = 0;
+        });
+        // Nur ändern, was nicht stimmt: Der Beobachter ruft nach jeder Änderung wieder hier an
+        [...ebene.children].filter(n => n.matches('.luecke')).forEach(n => {
+            const k = n.previousElementSibling;
+            if (k && soll.get(k) === n.breite) soll.delete(k); else n.remove();
+        });
+        soll.forEach((b, k) => { const n = el('button', { type: 'button', className: 'luecke', breite: b, textContent: `＋ ${BRUCH[b]}`, title: 'Block in den freien Bereich einfügen',
+            onclick: e => einfuegen(e, ebene, neu => k.after(...neu), b) }); n.dataset.breite = b.replace('/', '-'); k.after(n); });
+    }
+    // Lücken nach jedem Einfügen, Verschieben und Entfernen in einer Ebene neu bestimmen
+    function beobachten(ebene) {
+        new MutationObserver(() => luecken(ebene)).observe(ebene, { childList: true });
+        luecken(ebene);
     }
     // Block in einen neuen Abschnitt setzen, der seine Breite übernimmt
     function packen(k) {
@@ -155,7 +181,7 @@ function editor() {
         return teile.filter(n => n.children.length > 1);
     }
     holder.addEventListener('focusin', e => { if (!e.target.closest('.kontext')) text.aktiv(e.target.closest('.blockkarte')); });
-    holder.addEventListener('click', e => { const k = e.target.closest('.blockkarte'); if (k && !e.target.closest('.plus, .dazu')) text.aktiv(k); });
+    holder.addEventListener('click', e => { const k = e.target.closest('.blockkarte'); if (k && !e.target.closest('.plus, .dazu, .luecke')) text.aktiv(k); });
     // Ziehen: oben und unten einreihen, am linken und rechten Rand nebeneinander stellen, über einem Abschnitt hineinlegen
     sortable(holder, {
         item: '.blockkarte', handle: '.griff',
@@ -181,7 +207,7 @@ function editor() {
         },
     });
     document.getElementById('neuerblock').append(dazu(holder));
-    holder.append(...item.bloecke.map(b => karte(b)));
+    holder.append(...item.bloecke.map(b => karte(b))); beobachten(holder);
     ablage.zeichnen(); text.aktiv(karten().find(k => k.text));
     felderZeichnen(item, changed);
 }

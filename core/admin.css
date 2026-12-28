@@ -240,8 +240,9 @@ li[data-drop=inside] > .zeile { background: var(--auswahl); outline: 2px solid v
 .blockkarte:is(.aktiv, :has(.aktiv)) { z-index: 3; }
 .blockkarte.zieht { opacity: .45; }
 @container (min-width: 28rem) {
-    .blockkarte[data-breite="1-4"] { grid-column: span 3; } .blockkarte[data-breite="1-3"] { grid-column: span 4; }
-    .blockkarte[data-breite="1-2"] { grid-column: span 6; } .blockkarte[data-breite="2-3"] { grid-column: span 8; } .blockkarte[data-breite="3-4"] { grid-column: span 9; }
+    .ebene > [data-breite="1-4"] { grid-column: span 3; } .ebene > [data-breite="1-3"] { grid-column: span 4; }
+    .ebene > [data-breite="1-2"] { grid-column: span 6; } .ebene > [data-breite="2-3"] { grid-column: span 8; } .ebene > [data-breite="3-4"] { grid-column: span 9; }
+    .ebene > .luecke { min-height: 5rem; }
 }
 /* Kopf: Griff, Symbol und Name, Werkzeuge des aktiven Blocks, Breite, Menü. Bleibt bei langen Texten stehen. */
 .blockkarte > header { position: sticky; top: var(--oben); z-index: 2; display: flex; align-items: center; gap: .3rem; height: 2.6rem; padding: 0 .4rem; background: var(--hauch); border-bottom: 1px solid var(--trenn); border-radius: 7px 7px 0 0; }
@@ -270,7 +271,10 @@ li[data-drop=inside] > .zeile { background: var(--auswahl); outline: 2px solid v
 /* Einfügen: zwischen den Blöcken bzw. am rechten Rand schmaler Blöcke */
 .plus { position: absolute; z-index: 1; left: 50%; bottom: -1.5rem; transform: translateX(-50%); min-height: 0; width: 2.4rem; height: 1.35rem; padding: 0; border: 1px solid var(--trenn); border-radius: 99px; background: var(--flaeche); color: var(--leise); font-size: .85rem; line-height: 1; }
 .plus:is(:hover, :focus-visible) { background: var(--akzent); border-color: var(--akzent); color: #fff; }
-.blockkarte[data-breite=""]:last-child > .plus { display: none; }   /* darunter steht schon „＋ Block“ */
+.blockkarte:has(+ .luecke) > .plus, .blockkarte[data-breite=""]:last-child > .plus { display: none; }   /* daneben oder darunter steht schon ein ＋ */
+/* Freier Platz neben schmaleren Blöcken; stehen die Blöcke aus Platzmangel untereinander, ein flacher Streifen darunter */
+.luecke { grid-column: span 12; align-self: stretch; border: 1px dashed var(--rand); border-radius: 8px; background: none; color: var(--leise); }
+.luecke:hover { border-color: var(--akzent); color: var(--akzent); background: none; }
 .dazu { display: flex; width: calc(100% - 2rem); min-height: 2.4rem; border: 1px dashed var(--rand); background: none; color: var(--leise); }
 #neuerblock .dazu { width: 100%; margin-top: 1.6rem; }
 .dazu:hover { border-color: var(--akzent); color: var(--akzent); background: none; }

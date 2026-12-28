@@ -3,6 +3,7 @@
 ## Unveröffentlicht
 - Editor: Jeder Block ist eine eigene Karte, die Werkzeuge stehen am aktiven Block, Seltenes unter „Mehr“
 - Layout: Blöcke nebeneinander (1/4 bis 3/4) und Abschnitte, die selbst Blöcke enthalten
+- Neben schmaleren Blöcken steht ein „＋“ für den freien Bereich, der neue Block bekommt gleich die passende Breite; die volle Breite heißt 1/1
 - Neuer Block „Tabelle“ mit Überschrift und Option „Datentabelle“, Einfügen aus Excel und Numbers
 - Bestehende Einträge bleiben unverändert; Tabellen im Text lassen sich als Block herauslösen
 - Editor: Wer während des Speicherns weiterschreibt, verliert den Hinweis „Nicht gespeichert“ nicht mehr; ein Doppelklick speichert nur einmal
