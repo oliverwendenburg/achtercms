@@ -16,10 +16,10 @@
 <h2>Voraussetzungen</h2>
 <ul><li>PHP 8.3 oder neuer mit GD</li><li>auf dem Server: Apache mit <code>mod_rewrite</code> und ein gültiges Zertifikat für HTTPS</li></ul>
 <h2>Lokal ausprobieren</h2>
-<p>Das Repository in einen Ordner namens <code>achter-cms</code> holen und die Vorlage <code>site/</code> daneben kopieren:</p>
-<pre><code>git clone https://github.com/oliverwendenburg/achtercms.git achter-cms
-cp -R achter-cms/site meine-site
-php -S localhost:8000 -t meine-site achter-cms/tools/router.php</code></pre>
+<p>Das Repository in einen Ordner namens <code>achtercms</code> holen und die Vorlage <code>site/</code> daneben kopieren:</p>
+<pre><code>git clone https://github.com/oliverwendenburg/achtercms.git
+cp -R achtercms/site meine-site
+php -S localhost:8000 -t meine-site achtercms/tools/router.php</code></pre>
 <p>Die Vorlage bringt Beispielseiten mit, die alle Funktionen zeigen. Man kann sie im Backend anpassen oder einzeln löschen. Die Seite <code>content/artikel/</code> bleibt, sie ist das Artikelarchiv.</p>
 <p>Dann <code>http://localhost:8000/admin/</code> öffnen und das erste Admin-Konto anlegen. Das geht aus Sicherheitsgründen nur vom eigenen Rechner. Das Passwort braucht mindestens 10 Zeichen.</p>
 <p class="hinweis">Der eingebaute PHP-Server ist nur zum Ausprobieren gedacht.</p>

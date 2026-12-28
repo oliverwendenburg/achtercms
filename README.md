@@ -20,9 +20,9 @@ Ein kleines Flat-File-CMS für Vereine und kleine Websites: reines PHP, keine Da
 Voraussetzung: PHP 8.3+ mit GD.
 
 ```sh
-git clone https://github.com/oliverwendenburg/achtercms.git achter-cms
-cp -R achter-cms/site meine-site
-php -S localhost:8000 -t meine-site achter-cms/tools/router.php
+git clone https://github.com/oliverwendenburg/achtercms.git
+cp -R achtercms/site meine-site
+php -S localhost:8000 -t meine-site achtercms/tools/router.php
 ```
 
 Dann `http://localhost:8000/admin/` öffnen und das Admin-Konto anlegen (geht nur vom eigenen Rechner).
