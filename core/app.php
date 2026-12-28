@@ -37,7 +37,8 @@ if (str_starts_with($path, 'media/')) media_serve($path);
 if (str_starts_with($path, 'theme/')) asset_serve($path);
 if ($path === 'logo') logo_serve();
 // Dateien des Backends; Skripte lädt admin_page in dieser Reihenfolge
-const BACKEND_DATEIEN = ['admin.css' => 'text/css', 'felder.js' => 'text/javascript', 'admin.js' => 'text/javascript', 'icon.svg' => 'image/svg+xml'];
+const BACKEND_DATEIEN = ['admin.css' => 'text/css', 'admin.js' => 'text/javascript',
+    'felder.js' => 'text/javascript', 'dateien.js' => 'text/javascript', 'schreiben.js' => 'text/javascript', 'editor.js' => 'text/javascript', 'icon.svg' => 'image/svg+xml'];
 if (isset(BACKEND_DATEIEN[$path])) {
     header('Content-Type: '.BACKEND_DATEIEN[$path].'; charset=utf-8');
     header('Cache-Control: '.(isset($_GET['v']) ? 'max-age=31536000' : 'no-cache'));   // mit ?v=… ändert sich die Adresse bei jedem Update
