@@ -22,7 +22,7 @@ Voraussetzung: PHP 8.3+ mit GD.
 ```sh
 git clone https://github.com/oliverwendenburg/achtercms.git
 cp -R achtercms/site meine-site
-php -S localhost:8000 -t meine-site achtercms/tools/router.php
+php -S localhost:8000 -t meine-site achtercms/core/router.php
 ```
 
 Dann `http://localhost:8000/admin/` öffnen und das Admin-Konto anlegen (geht nur vom eigenen Rechner).
@@ -36,11 +36,10 @@ Dann `http://localhost:8000/admin/` öffnen und das Admin-Konto anlegen (geht nu
     core/      Kern: Speicher, Anmeldung, Editor, Bilder, Standard-Theme
     modules/   zuschaltbare Funktionen
     site/      Vorlage für eine neue Website, mit Beispielseiten
-    tools/     lokaler Router und Importwerkzeuge (SilverStripe 3)
     docs/      Dokumentations-Website (GitHub Pages)
 
 ## Betrieb
-`python3 tools/paket.py` baut das Upload-Paket mit den richtigen Rechten (Ordner 755, Dateien 644; `--update` nur Kern und Module).
+Zum Hochladen kommen `core/` und `modules/` in den Ordner der Website (Rechte: Ordner 755, Dateien 644), beim Update werden nur diese beiden ersetzt.
 Auf dem Server braucht es Apache mit `mod_rewrite` und HTTPS. Die vollständige Anleitung samt Prüfschritten steht unter
 [Installation](https://oliverwendenburg.github.io/achtercms/installation.html). Änderungen: [CHANGELOG.md](CHANGELOG.md).
 

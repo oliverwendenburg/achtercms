@@ -1,6 +1,6 @@
 # Code-Referenz
 
-<!-- erzeugt von tools/funktionen.py, nicht von Hand ändern -->
+<!-- erzeugt aus den Kommentaren im Quelltext -->
 
 Alle benannten Funktionen mit Zeile und dem Kommentar darüber. Aufbau und Abläufe: [architektur.md](architektur.md), [ablaeufe.md](ablaeufe.md).
 
@@ -213,6 +213,12 @@ Originale liegen beim Eintrag in content/, verkleinerte Fassungen in data/cache/
 | `upload_max(): int` | 92 | Größte Datei insgesamt. Über der PHP-Grenze lädt der Browser in Stücken (config.php: 'max_upload' in MB). |
 | `media_teil(string $id, array $f, string $token, int $offset, int $total, string $name): array` | 94 | Nimmt ein Stück einer großen Datei an und hängt es an. Fertig: Dateiname in 'file', sonst bisher angekommene Bytes. |
 | `media_upload(string $id, array $f): ?string` | 116 | Bilder werden neu kodiert (keine versteckten Inhalte, kein GPS), andere Dateien nach Endung und Inhalt geprüft. |
+
+## core/router.php
+
+Nur zum lokalen Ausprobieren ohne Apache, bildet die .htaccess nach: php -S localhost:8000 -t meine-site achtercms/core/router.php
+
+Keine eigenen Funktionen: siehe Kopfkommentar und [architektur.md](architektur.md).
 
 ## core/store.php
 

@@ -204,12 +204,9 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor A as Admin
-    participant P as tools/paket.py
     participant W as Webserver
-    A->>P: paket.py --update
-    P-->>A: ZIP mit core/ und modules/
     A->>W: core/ in core-alt/ umbenennen
-    A->>W: ZIP hochladen und entpacken
+    A->>W: neue core/ und modules/ hochladen
     Note over W: content/, data/, theme/, config.php bleiben
     A->>W: Website und Backend prüfen
 ```

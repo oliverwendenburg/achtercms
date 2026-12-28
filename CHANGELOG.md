@@ -9,7 +9,7 @@
 - Editor: Wer während des Speicherns weiterschreibt, verliert den Hinweis „Nicht gespeichert“ nicht mehr; ein Doppelklick speichert nur einmal
 - Nach einem Update lädt der Browser Stile und Skripte des Backends von selbst neu
 - Backend in kleinere Dateien aufgeteilt (siehe `docs/entwicklung/architektur.md`). `core/` beim Update vollständig hochladen
-- `tools/browser.mjs` prüft den Editor in einem echten Browser
+- Der Router zum lokalen Ausprobieren liegt jetzt in `core/router.php`; die übrigen Entwicklungswerkzeuge gehören nicht mehr zum Repository
 
 ## 1.0.0 – 28.12.2026
 Erstes Release.
@@ -25,18 +25,16 @@ Erstes Release.
 - Dateien aus Feldern, eigenen Blöcken und Links anderer Seiten sind für Besucher erreichbar
 - Unbekannte Blöcke, von Hand ergänzte Felder und unlesbare Daten bleiben beim Speichern erhalten
 - Ein ladendes Video sperrt das Backend nicht mehr
-- `tools/test.py` prüft diese Punkte
 - Frühere Fassungen: die letzten 30 Stände je Eintrag ansehen und wiederherstellen; entfernte Dateien kommen dabei zurück
 - Uhrzeiten in deutscher Zeit (config.php: `zeitzone`)
 - Blockmenü aufgeräumt: Text und Galerie vorn, der Rest unter „Mehr“
 - Große Dateien werden in Stücken hochgeladen, unabhängig von der PHP-Upload-Grenze
 - Blöcke für Seiten und Artikel, Dateiliste je Eintrag, Video, Audio und Dokumente; Seitentypen vererben Felder und Blöcke
-- `tools/paket.py` ohne Angabe (Neuinstallation) lief in einen Fehler
 - Seitentypen mit festen Feldern und Listen (`core/felder.php`), Werte fließen in die Suche ein. Der Kalender erwartet vom Theme `zeit`, `ort`, `hinweis` statt `zusatz`
 - Module dürfen in modules/ der Website liegen und eigene Vorlagen mitbringen
 - Modul kalender: Termine als iCal-Abo (/termine.ics)
-- Entwicklerdokumentation, OpenSpec-Spezifikationen, kommentierter Quelltext, tools/funktionen.py
+- Entwicklerdokumentation, OpenSpec-Spezifikationen, kommentierter Quelltext
 - PDF-Anhänge im Editor, Bildausrichtung im Text, Seitenlinks in Unterordnern
 - Neues Standard-Theme mit Beispielseiten
 - Modul Statistik
-- `tools/paket.py`: Auslieferung mit festen Dateirechten, Rechte in der Anleitung beschrieben
+- Dateirechte in der Anleitung beschrieben

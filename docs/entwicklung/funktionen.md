@@ -55,4 +55,4 @@
 
 ## Auslieferung
 
-`tools/paket.py` erzeugt ZIP-Dateien für eine neue Website, eine bestehende Website oder nur das Update (`--update`), jeweils mit passenden Dateirechten.
+Hochgeladen wird der Ordner der Website mit `core/` und `modules/`, bei einem Update nur diese beiden (siehe [Installation](https://oliverwendenburg.github.io/achtercms/installation.html)).

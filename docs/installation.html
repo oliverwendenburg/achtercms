@@ -19,7 +19,7 @@
 <p>Das Repository in einen Ordner namens <code>achtercms</code> holen und die Vorlage <code>site/</code> daneben kopieren:</p>
 <pre><code>git clone https://github.com/oliverwendenburg/achtercms.git
 cp -R achtercms/site meine-site
-php -S localhost:8000 -t meine-site achtercms/tools/router.php</code></pre>
+php -S localhost:8000 -t meine-site achtercms/core/router.php</code></pre>
 <p>Die Vorlage bringt Beispielseiten mit, die alle Funktionen zeigen. Man kann sie im Backend anpassen oder einzeln löschen. Die Seite <code>content/artikel/</code> bleibt, sie ist das Artikelarchiv.</p>
 <p>Dann <code>http://localhost:8000/admin/</code> öffnen und das erste Admin-Konto anlegen. Das geht aus Sicherheitsgründen nur vom eigenen Rechner. Das Passwort braucht mindestens 10 Zeichen.</p>
 <p class="hinweis">Der eingebaute PHP-Server ist nur zum Ausprobieren gedacht.</p>
@@ -29,14 +29,12 @@ php -S localhost:8000 -t meine-site achtercms/tools/router.php</code></pre>
 return ['name' =&gt; 'Meine Website', 'modules' =&gt; ['suche', 'archiv']];</code></pre>
 <p>Das Logo der Anmeldeseite lädt man im Backend unter „Einstellungen“ hoch.</p>
 <h2>Auf den Server bringen</h2>
-<p>Am einfachsten mit dem Paket, das die richtigen Rechte schon mitbringt. ZIP entpacken und den <em>Inhalt</em> hochladen:</p>
-<ul>
-<li><code>python3 tools/paket.py</code> für eine neue Installation</li>
-<li><code>python3 tools/paket.py ../meine-site</code> für eine fertige Website</li>
-<li><code>python3 tools/paket.py --update</code> für ein Update (nur <code>core/</code> und <code>modules/</code>)</li>
-</ul>
+<p>Kern und Module in den Ordner der Website kopieren und die Rechte setzen:</p>
+<pre><code>cp -R achtercms/core achtercms/modules meine-site/
+chmod -R u=rwX,go=rX meine-site</code></pre>
+<p>Eigene Module der Website liegen ebenfalls in <code>meine-site/modules/</code>.</p>
 <h3>Dateirechte</h3>
-<p>Auf dem Server gilt: <strong>Ordner 755, Dateien 644</strong>, auch für den Hauptordner der Website (meist <code>htdocs</code>) und die <code>.htaccess</code>. Sind sie enger (700/600), meldet Apache „Server unable to read htaccess file, denying access to be safe“. Dann im FTP-Programm die Rechte des Hauptordners, der <code>.htaccess</code> und rekursiv der hochgeladenen Ordner so setzen. Wer ohne Paket hochlädt, prüft vorher lokal oder setzt <code>chmod -R u=rwX,go=rX</code> auf den Upload-Ordner.</p>
+<p>Auf dem Server gilt: <strong>Ordner 755, Dateien 644</strong>, auch für den Hauptordner der Website (meist <code>htdocs</code>) und die <code>.htaccess</code>. Sind sie enger (700/600), meldet Apache „Server unable to read htaccess file, denying access to be safe“. Dann im FTP-Programm die Rechte des Hauptordners, der <code>.htaccess</code> und rekursiv der hochgeladenen Ordner so setzen.</p>
 <ol>
 <li>In einen Ordner hochladen: <code>index.php</code>, <code>config.php</code>, <code>.htaccess</code>, <code>theme/</code>, <code>content/</code>, <code>core/</code>, <code>modules/</code> und aus <code>data/</code> nur <code>.htaccess</code>, <code>users.php</code> und <code>logo.*</code>. Versteckte Dateien mitnehmen.</li>
 <li><code>content/</code> und <code>data/</code> müssen für PHP beschreibbar sein.</li>
@@ -44,7 +42,7 @@ return ['name' =&gt; 'Meine Website', 'modules' =&gt; ['suche', 'archiv']];</cod
 <li>Sobald das Zertifikat läuft, in <code>.htaccess</code> die beiden Zeilen für HTTPS einkommentieren. Vorher nicht anmelden.</li>
 </ol>
 <h2>Sichern und aktualisieren</h2>
-<p>Zu sichern sind <code>content/</code> und <code>data/</code> (ohne <code>data/cache/</code>). Für ein Update werden nur <code>core/</code> und <code>modules/</code> ersetzt, dabei auch Änderungen an der <code>.htaccess</code> aus der Vorlage beachten.</p>
+<p>Zu sichern sind <code>content/</code> und <code>data/</code> (ohne <code>data/cache/</code>). Für ein Update werden nur <code>core/</code> und die mitgelieferten Ordner in <code>modules/</code> ersetzt, dabei auch Änderungen an der <code>.htaccess</code> aus der Vorlage beachten.</p>
 <h2>So liegen die Inhalte</h2>
 <pre><code>content/startseite/seite.txt
 content/1_unser-verein/seite.txt            Zahl = Platz im Menü
