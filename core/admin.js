@@ -115,11 +115,13 @@ function auswahl(select) {
     });
     // In der Werkzeugleiste darf die Textmarkierung nicht verloren gehen
     if (select.closest('.werkzeuge')) wrap.addEventListener('mousedown', e => e.preventDefault());
-    document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) show(false); });
+    wrap.zu = () => show(false);
     wrap.addEventListener('focusout', e => { if (e.relatedTarget && !wrap.contains(e.relatedTarget)) show(false); });
     select.sync = sync; sync();
 }
 document.querySelectorAll('select').forEach(auswahl);
+// Klick daneben schließt offene Listen
+document.addEventListener('pointerdown', e => document.querySelectorAll('.auswahl').forEach(n => { if (!n.lastChild.hidden && !n.contains(e.target)) n.zu(); }));
 
 // Artikelliste: filtert beim Tippen und Auswählen, ohne die Seite neu zu laden
 function filtern(suche) {
@@ -164,6 +166,7 @@ function editor() {
     const list = document.getElementById('bilder'), msg = document.getElementById('meldung');
     const toolbar = form.querySelector('.werkzeuge'), box = form.querySelector('.textfeld');
     const tableTools = document.getElementById('tabellenleiste'), imageTools = document.getElementById('bildleiste');
+    let aenderungen = 0, speichert = false;   // Zähler, damit Eingaben während des Speicherns nicht als gespeichert gelten
     let text = null, dirty = false, range = null, picked = null, timer;   // text = das Textfeld, in dem gerade geschrieben wird
     const loeschen = [];
     window.editorDirty = () => dirty; window.editorClean = () => { dirty = false; };
@@ -186,7 +189,7 @@ function editor() {
         v.at += d; text.innerHTML = v.stand[v.at]; range = null; pick(null); tabelleWeg(); changed();
     };
     const reset = document.getElementById('zurueck');
-    const changed = () => { dirty = true; reset.disabled = false; msg.textContent = 'Nicht gespeichert'; msg.classList.remove('fehler'); };
+    const changed = () => { dirty = true; aenderungen++; reset.disabled = false; msg.textContent = 'Nicht gespeichert'; msg.classList.remove('fehler'); };
     // Zurück zum Stand auf dem Server
     reset.addEventListener('click', () => {
         if (!confirm('Alle Änderungen seit dem letzten Speichern verwerfen?')) return;
@@ -791,10 +794,13 @@ function editor() {
 
     // Eintrag als Entwurf oder online speichern
     async function save(status) {
+        if (speichert) return;   // Doppelklick
         if (!source.hidden) toggleSource();
         if (!form.reportValidity()) return;
         msg.classList.remove('fehler'); msg.textContent = 'Speichere …';
         holder.querySelectorAll('.textblock').forEach(n => n.lesen());
+        const stand = aenderungen, weg = loeschen.length;
+        speichert = true;
         try {
             const r = await send(`admin/save/${item.id}`, {
                 headers: { 'Content-Type': 'application/json' },
@@ -803,9 +809,11 @@ function editor() {
                     template: form.elements.template?.value, felder: item.felder,
                     bloecke: sammeln(holder), images: item.images, dateien: item.dateien, loeschen }),
             });
-            item.version = r.version; dirty = false; reset.disabled = true; loeschen.length = 0;
-            if (form.elements.parent) return location.reload();   // Seitenbaum neu aufbauen
-            msg.textContent = r.status === 'online' ? 'Gespeichert' : 'Als Entwurf gespeichert';
+            item.version = r.version; loeschen.splice(0, weg);
+            const allesGespeichert = stand === aenderungen;
+            if (allesGespeichert) { dirty = false; reset.disabled = true; }
+            if (form.elements.parent && allesGespeichert) return location.reload();   // Seitenbaum neu aufbauen
+            msg.textContent = !allesGespeichert ? 'Gespeichert, seitdem weiter geändert' : r.status === 'online' ? 'Gespeichert' : 'Als Entwurf gespeichert';
             const on = r.status === 'online', badge = form.querySelector('.aktionen .status');
             badge.textContent = on ? 'Online' : 'Entwurf'; badge.className = 'status ' + (on ? 'online' : 'entwurf');
             const [draft, online] = form.querySelectorAll('[data-save]');
@@ -813,6 +821,7 @@ function editor() {
             draft.textContent = on ? 'Offline nehmen' : 'Als Entwurf speichern';
             online.textContent = on ? 'Speichern' : 'Veröffentlichen';
         } catch (err) { msg.textContent = err.message; msg.classList.add('fehler'); }
+        finally { speichert = false; }
     }
     form.querySelectorAll('[data-save]').forEach(b => b.addEventListener('click', () => save(b.dataset.save)));
     // Blöcke stehen als Karten in Ebenen (.ebene): der Seite selbst und jedem Abschnitt. Reihenfolge und Verschachtelung

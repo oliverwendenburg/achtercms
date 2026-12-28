@@ -263,56 +263,56 @@ Ausgenommen ist nur fertiges HTML: was der Kern als Html liefert oder was die Vo
 | `sortable(root, { item, handle, where, drop })` | 37 | Ziehen mit Maus und Finger. where(ziel, x, y) liefert 'before' \| 'after' \| 'inside'. |
 | `auswahl(select)` | 82 | Eigene Auswahllisten statt der Listen des Betriebssystems. Das &lt;select> bleibt für Wert und Formular erhalten. |
 | `pick(value)` | 102 | Auswahl übernehmen (Auswahlfeld bzw. angeklicktes Bild) |
-| `filtern(suche)` | 125 | Artikelliste: filtert beim Tippen und Auswählen, ohne die Seite neu zu laden |
-| `laden(query)` | 129 | Trefferliste nachladen, ohne die Seite zu wechseln |
-| `editor()` | 161 | Alles rund um den Editor eines Eintrags |
-| `state()` | 211 | Aktive Formate markieren und die Kontextleisten zeigen |
-| `place(bar, target)` | 228 | Kontextleiste an Tabelle oder Bild setzen |
-| `aktiv(k, n = k?.text)` | 247 | Den Block hervorheben und ihm die Werkzeuge in den Kopf setzen; n ist das Textfeld, in dem geschrieben wird |
-| `parken()` | 271 | Werkzeuge aus dem Block nehmen, etwa bevor er verschwindet |
-| `textfeld(html, ablegen, tabelle = false)` | 278 | Ein neues Textfeld mit allem, was zum Schreiben gehört. Im Tabellenblock steht darin genau eine Tabelle. |
-| `restore()` | 320 | Gemerkte Textmarkierung wiederherstellen |
-| `closest(selector)` | 329 | Nächstes passendes Element um die Schreibmarke |
-| `blocks()` | 336 | Von der Markierung berührte Absätze |
-| `span(cls)` | 340 | Klasse auf den markierten Text legen oder wieder wegnehmen |
-| `zerlegen(t)` | 356 | Zellen aus Excel, Numbers oder einer Website: Spalten durch Tabulator, Zeilen durch Umbruch, Sonderfälle in "…" |
-| `fuellen(z, t)` | 369 | Eingefügte Zellen ab der Zelle z eintragen, die Tabelle wächst bei Bedarf |
-| `herausloesen(tab)` | 377 | Tabelle aus dem Text lösen: Der Text danach bekommt einen eigenen Block |
-| `schreibeIn(n)` | 390 | Schreibmarke in ein Textfeld setzen, bei einer Tabelle in die erste Zelle |
-| `table(cmd)` | 396 | Tabellenbefehle: Zeilen, Spalten, Kopfzeile |
-| `pick(img)` | 422 | Auswahl übernehmen (Auswahlfeld bzw. angeklicktes Bild) |
-| `command(cmd)` | 429 | Befehl der Werkzeugleiste ausführen |
-| `toggleSource()` | 471 | Zwischen Text und HTML-Quelltext wechseln |
-| `entry(label, fn, extra = '')` | 483 | Eintrag im Rechtsklick-Menü |
-| `fill(img)` | 491 | Rechtsklick-Menü füllen |
-| `rechtsklick(n, e)` | 517 | Rechtsklick in einem Textfeld |
-| `button(label, title, fn)` | 544 | Schaltfläche erzeugen |
-| `reorder(from, to)` | 546 | Galeriebild verschieben |
-| `toText(file, r)` | 552 | Galeriebild in den Text setzen |
-| `ohne(daten, file)` | 567 | Nimmt eine entfernte Datei aus allen Auswahlen |
-| `verwendet(file)` | 576 | Alle Blöcke, die eine Datei verwenden, sowie Bilder im Text |
-| `austragen(file)` | 588 | Datei aus allen Blöcken und Texten nehmen |
-| `removeImage(b)` | 595 | Bild aus der Liste, den Blöcken und dem Text entfernen |
-| `removeDatei(d)` | 603 | Andere Datei löschen (sie wandert beim Speichern in den Papierkorb) |
-| `draw()` | 613 | Dateiliste neu zeichnen, samt den Auswahlen in den Blöcken |
-| `detail(b)` | 641 | Bilddialog mit Fokuspunkt und Unterschrift |
-| `shrink(file)` | 711 | Nur sehr große Fotos im Browser verkleinern (Qualität geht vor); alles andere geht unverändert an den Server |
-| `linkFile(file, label, at)` | 727 | PDF als Link in den Text setzen: an der gemerkten Stelle, sonst als neuen Absatz am Ende |
-| `senden(blob, name, fortschritt)` | 733 | Eine Datei senden. Was nicht in eine Anfrage passt, geht in Stücken; bei Störungen wird dort weitergemacht. |
-| `upload(files, at = null)` | 761 | Dateien nacheinander hochladen |
-| `save(status)` | 793 | Eintrag als Entwurf oder online speichern |
-| `karte({ bloecke: innen, ...daten })` | 831 | Karte eines Blocks mit Kopfzeile und den Feldern ihrer Art |
-| `aufklappen(e, ...teile)` | 856 | Menü an einem Knopf öffnen |
-| `wahl(label, an, fn)` | 864 | Menüeintrag, der die geltende Wahl mit einem Haken zeigt |
-| `mitSymbol(symbol, label, fn)` | 866 | Menüeintrag mit vorangestelltem Symbol |
-| `einfuegen(e, ebene, setzen, breite = '')` | 868 | Auswahl neuer Blöcke. setzen(karten) fügt sie ein, breite gilt neben einem schmaleren Block. |
-| `dazu(ebene)` | 884 | Knopf am Ende einer Ebene; auf der Seite kommt Neues vor die Seitengalerie |
-| `packen(k)` | 891 | Block in einen neuen Abschnitt setzen, der seine Breite übernimmt |
-| `blockmenue(k)` | 896 | Menü eines Blocks |
-| `feld(name, d, werte, geaendert, item)` | 948 | Felder eines Seitentyps (core/felder.php). Die Werte stehen in item.felder und gehen beim Speichern mit. |
-| `dateiwahl(name, d, werte, geaendert, item)` | 967 | Vorhandene Dateien der Seite wählen oder direkt hier hochladen; sie stehen dann auch in der Dateiliste |
-| `felderZeichnen(item, geaendert)` | 1003 | Alle Felder des Seitentyps unter dem Editor aufbauen |
-| `feldOderListe(name, d, ziel, geaendert, item)` | 1007 | Ein Einzelfeld oder eine Liste von Einträgen |
+| `filtern(suche)` | 127 | Artikelliste: filtert beim Tippen und Auswählen, ohne die Seite neu zu laden |
+| `laden(query)` | 131 | Trefferliste nachladen, ohne die Seite zu wechseln |
+| `editor()` | 163 | Alles rund um den Editor eines Eintrags |
+| `state()` | 214 | Aktive Formate markieren und die Kontextleisten zeigen |
+| `place(bar, target)` | 231 | Kontextleiste an Tabelle oder Bild setzen |
+| `aktiv(k, n = k?.text)` | 250 | Den Block hervorheben und ihm die Werkzeuge in den Kopf setzen; n ist das Textfeld, in dem geschrieben wird |
+| `parken()` | 274 | Werkzeuge aus dem Block nehmen, etwa bevor er verschwindet |
+| `textfeld(html, ablegen, tabelle = false)` | 281 | Ein neues Textfeld mit allem, was zum Schreiben gehört. Im Tabellenblock steht darin genau eine Tabelle. |
+| `restore()` | 323 | Gemerkte Textmarkierung wiederherstellen |
+| `closest(selector)` | 332 | Nächstes passendes Element um die Schreibmarke |
+| `blocks()` | 339 | Von der Markierung berührte Absätze |
+| `span(cls)` | 343 | Klasse auf den markierten Text legen oder wieder wegnehmen |
+| `zerlegen(t)` | 359 | Zellen aus Excel, Numbers oder einer Website: Spalten durch Tabulator, Zeilen durch Umbruch, Sonderfälle in "…" |
+| `fuellen(z, t)` | 372 | Eingefügte Zellen ab der Zelle z eintragen, die Tabelle wächst bei Bedarf |
+| `herausloesen(tab)` | 380 | Tabelle aus dem Text lösen: Der Text danach bekommt einen eigenen Block |
+| `schreibeIn(n)` | 393 | Schreibmarke in ein Textfeld setzen, bei einer Tabelle in die erste Zelle |
+| `table(cmd)` | 399 | Tabellenbefehle: Zeilen, Spalten, Kopfzeile |
+| `pick(img)` | 425 | Auswahl übernehmen (Auswahlfeld bzw. angeklicktes Bild) |
+| `command(cmd)` | 432 | Befehl der Werkzeugleiste ausführen |
+| `toggleSource()` | 474 | Zwischen Text und HTML-Quelltext wechseln |
+| `entry(label, fn, extra = '')` | 486 | Eintrag im Rechtsklick-Menü |
+| `fill(img)` | 494 | Rechtsklick-Menü füllen |
+| `rechtsklick(n, e)` | 520 | Rechtsklick in einem Textfeld |
+| `button(label, title, fn)` | 547 | Schaltfläche erzeugen |
+| `reorder(from, to)` | 549 | Galeriebild verschieben |
+| `toText(file, r)` | 555 | Galeriebild in den Text setzen |
+| `ohne(daten, file)` | 570 | Nimmt eine entfernte Datei aus allen Auswahlen |
+| `verwendet(file)` | 579 | Alle Blöcke, die eine Datei verwenden, sowie Bilder im Text |
+| `austragen(file)` | 591 | Datei aus allen Blöcken und Texten nehmen |
+| `removeImage(b)` | 598 | Bild aus der Liste, den Blöcken und dem Text entfernen |
+| `removeDatei(d)` | 606 | Andere Datei löschen (sie wandert beim Speichern in den Papierkorb) |
+| `draw()` | 616 | Dateiliste neu zeichnen, samt den Auswahlen in den Blöcken |
+| `detail(b)` | 644 | Bilddialog mit Fokuspunkt und Unterschrift |
+| `shrink(file)` | 714 | Nur sehr große Fotos im Browser verkleinern (Qualität geht vor); alles andere geht unverändert an den Server |
+| `linkFile(file, label, at)` | 730 | PDF als Link in den Text setzen: an der gemerkten Stelle, sonst als neuen Absatz am Ende |
+| `senden(blob, name, fortschritt)` | 736 | Eine Datei senden. Was nicht in eine Anfrage passt, geht in Stücken; bei Störungen wird dort weitergemacht. |
+| `upload(files, at = null)` | 764 | Dateien nacheinander hochladen |
+| `save(status)` | 796 | Eintrag als Entwurf oder online speichern |
+| `karte({ bloecke: innen, ...daten })` | 840 | Karte eines Blocks mit Kopfzeile und den Feldern ihrer Art |
+| `aufklappen(e, ...teile)` | 865 | Menü an einem Knopf öffnen |
+| `wahl(label, an, fn)` | 873 | Menüeintrag, der die geltende Wahl mit einem Haken zeigt |
+| `mitSymbol(symbol, label, fn)` | 875 | Menüeintrag mit vorangestelltem Symbol |
+| `einfuegen(e, ebene, setzen, breite = '')` | 877 | Auswahl neuer Blöcke. setzen(karten) fügt sie ein, breite gilt neben einem schmaleren Block. |
+| `dazu(ebene)` | 893 | Knopf am Ende einer Ebene; auf der Seite kommt Neues vor die Seitengalerie |
+| `packen(k)` | 900 | Block in einen neuen Abschnitt setzen, der seine Breite übernimmt |
+| `blockmenue(k)` | 905 | Menü eines Blocks |
+| `feld(name, d, werte, geaendert, item)` | 957 | Felder eines Seitentyps (core/felder.php). Die Werte stehen in item.felder und gehen beim Speichern mit. |
+| `dateiwahl(name, d, werte, geaendert, item)` | 976 | Vorhandene Dateien der Seite wählen oder direkt hier hochladen; sie stehen dann auch in der Dateiliste |
+| `felderZeichnen(item, geaendert)` | 1012 | Alle Felder des Seitentyps unter dem Editor aufbauen |
+| `feldOderListe(name, d, ziel, geaendert, item)` | 1016 | Ein Einzelfeld oder eine Liste von Einträgen |
 
 ## modules/archiv/module.php
 

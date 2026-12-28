@@ -379,7 +379,7 @@
     .zahlen { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1rem 0; }
     .zahl { flex: 1 1 8rem; padding: .8rem 1rem; border: 1px solid var(--linie); border-radius: 8px; }
     .zahl b { display: block; font-size: 1.8rem; line-height: 1.2; } .zahl span { color: var(--leise); font-size: .85rem; }
-    .block { margin-top: 1.8rem; }
+    .block:not(.textblock *) { margin-top: 1.8rem; }
     .diagramm { width: 100%; height: auto; font: 11px system-ui, sans-serif; fill: var(--leise); }
     .diagramm line { stroke: var(--linie); } .diagramm .a { fill: #b9d4ee; } .diagramm .b { fill: var(--akzent); }
     .diagramm .ja { fill: var(--gut); } .diagramm .nein { fill: var(--fehler); } .diagramm .offen { fill: var(--gelb); }
@@ -389,7 +389,7 @@
     .tab td.r, .tab th.r { text-align: right; } .tab form { margin: 0; } .tab input { min-width: 12rem; font-size: .82rem; }
     .rollt { overflow-x: auto; }
     .zweispaltig { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 0 2rem; }
-    .formular { max-width: 40rem; } .wahl { display: flex; gap: .4rem; margin: .8rem 0; } .wahl a[aria-current] { font-weight: 700; }
+    .formular { max-width: 40rem; } .wahl:not(button) { display: flex; gap: .4rem; margin: .8rem 0; } .wahl a[aria-current] { font-weight: 700; }
 }
 @layer editor { .tab input[type="number"] { width: 5rem; display: inline-block; } }
 
@@ -427,7 +427,6 @@
 :root:root .blockkarte > header > button:hover { background: #0000000f; }
 .blockleiste { flex: 1; display: flex; align-items: center; gap: 6px; }
 .blockleiste[hidden] { display: none; }
-:root:root .werkzeuge .auswahl > button.wahl { margin: 0; }
 .werkzeuge.zelle .nurtext { display: none; }
 .klapp .reihe { display: flex; } .klapp .reihe button { flex: 1; justify-content: center !important; }
 :root:root .kontext.fest { position: static; padding: 0 0 0 6px; background: none; box-shadow: none; border-left: 1px solid var(--knopf); border-radius: 0; }

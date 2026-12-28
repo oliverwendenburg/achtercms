@@ -29,8 +29,4 @@ Danach in Claude Code: `/opsx:propose <Idee>`, umsetzen mit `/opsx:apply`, absch
 
 ## Stand der Qualitätssicherung
 
-Es gibt keine automatischen Tests im Repository. Die Szenarien der Spezifikationen sind die Vorlage dafür und bisher nur teilweise von Hand geprüft.
-
-## Tests
-
 `python3 tools/test.py` prüft Speichern, Sitzung, Felder und Dateifreigabe an einer Wegwerf-Kopie von `site/`. Es braucht nur Python und php.
