@@ -310,10 +310,17 @@ Ausgenommen ist nur fertiges HTML: was der Kern als Html liefert oder was die Vo
 | `dazu(ebene)` | 893 | Knopf am Ende einer Ebene; auf der Seite kommt Neues vor die Seitengalerie |
 | `packen(k)` | 900 | Block in einen neuen Abschnitt setzen, der seine Breite übernimmt |
 | `blockmenue(k)` | 905 | Menü eines Blocks |
-| `feld(name, d, werte, geaendert, item)` | 957 | Felder eines Seitentyps (core/felder.php). Die Werte stehen in item.felder und gehen beim Speichern mit. |
-| `dateiwahl(name, d, werte, geaendert, item)` | 976 | Vorhandene Dateien der Seite wählen oder direkt hier hochladen; sie stehen dann auch in der Dateiliste |
-| `felderZeichnen(item, geaendert)` | 1012 | Alle Felder des Seitentyps unter dem Editor aufbauen |
-| `feldOderListe(name, d, ziel, geaendert, item)` | 1016 | Ein Einzelfeld oder eine Liste von Einträgen |
+
+## core/felder.js
+
+Felder eines Seitentyps (core/felder.php). Die Werte stehen in item.felder und gehen beim Speichern mit.
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `feld(name, d, werte, geaendert, item)` | 3 | Felder eines Seitentyps (core/felder.php). Die Werte stehen in item.felder und gehen beim Speichern mit. |
+| `dateiwahl(name, d, werte, geaendert, item)` | 22 | Vorhandene Dateien der Seite wählen oder direkt hier hochladen; sie stehen dann auch in der Dateiliste |
+| `felderZeichnen(item, geaendert)` | 58 | Alle Felder des Seitentyps unter dem Editor aufbauen |
+| `feldOderListe(name, d, ziel, geaendert, item)` | 62 | Ein Einzelfeld oder eine Liste von Einträgen |
 
 ## modules/archiv/module.php
 

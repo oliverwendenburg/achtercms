@@ -25,7 +25,7 @@ function admin_page(string $title, string $body, ?array $u = null, string $activ
     header('Cache-Control: no-store');
     echo '<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         .'<meta name="csrf" content="'.e($_SESSION['csrf']).'"><meta name="base" content="'.e($base).'"><title>'.e($title).' – AchterCMS</title>'
-        .'<link rel="icon" href="'.$base.'icon.svg?v=3"><link rel="stylesheet" href="'.backend_datei('admin.css').'"><script src="'.backend_datei('admin.js').'" defer></script>';
+        .'<link rel="icon" href="'.$base.'icon.svg?v=3"><link rel="stylesheet" href="'.backend_datei('admin.css').'">'.implode('', array_map(fn($n) => '<script src="'.backend_datei($n).'" defer></script>', array_keys(BACKEND_DATEIEN, 'text/javascript')));
     if (!$u) { echo '<main class="gast">'.$body.'</main></html>'; exit; }
     $link = fn($to, $text, $key) => '<a class="eintrag"'.($active === $key ? ' aria-current="page"' : '').' href="'.$base.'admin/'.$to.'">'.$text.'</a>';
     $pages = (roles()[$u['role']]['pages'] ?? false) || $u['role'] === 'admin';
