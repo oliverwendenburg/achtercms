@@ -26,9 +26,10 @@ Editorseite: Symbole, Werkzeugleiste, Formular, Speichern, Hochladen
 | `icon(string $name): string` | 31 | SVG-Symbol der Werkzeugleiste |
 | `toolbar(): string` | 35 | Werkzeugleiste samt Kontextleisten für Tabelle und Bild |
 | `admin_edit(array $u, array $i): never` | 59 | Editorseite eines Eintrags |
-| `admin_save(array $u, array $old): never` | 109 | Speichert aus dem Editor: Versionsprüfung, HTML-Filter, Adresse, Status |
-| `admin_upload(array $i): never` | 184 | Nimmt ein Bild oder PDF zu einem Eintrag an |
-| `admin_teil(array $i): never` | 189 | Nimmt ein Stück einer großen Datei an |
+| `eintrag_uebernehmen(array $i, array $in): array\|string` | 110 | Übernimmt die Eingaben des Editors in den Eintrag: Titel, Bilder, Lage im Baum, Felder, Blöcke, Status. Gibt den geänderten Eintrag zurück oder eine Meldung, wenn etwas nicht stimmt; geschrieben wird hier nichts. |
+| `admin_save(array $u, array $old): never` | 169 | Speichert aus dem Editor: Sperre, Prüfung der Fassung, Schreiben. Den Inhalt prüft eintrag_uebernehmen. |
+| `admin_upload(array $i): never` | 190 | Nimmt ein Bild oder PDF zu einem Eintrag an |
+| `admin_teil(array $i): never` | 195 | Nimmt ein Stück einer großen Datei an |
 
 ## core/admin-konten.php
 

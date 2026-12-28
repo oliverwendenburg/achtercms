@@ -39,12 +39,27 @@ flowchart LR
 | `app.php` | Adresse auswerten und verteilen |
 | `store.php` | Lesen, Schreiben, Index, Adressen |
 | `auth.php` | Konten, Sitzung, CSRF, Sperre, Rechte |
-| `admin.php`, `admin.js`, `admin.css` | Backend und Editor |
+| `admin.php` | Backend: Seitengerüst, Verteiler, Helfer, Artikelliste |
+| `admin-baum.php` | Seitenbaum, neue Seiten, Verschieben |
+| `admin-editor.php` | Editorseite, Werkzeugleiste, Speichern, Hochladen |
+| `admin-konten.php` | Einrichtung, Konten, Einstellungen, Logo |
+| `admin.css` | Stile des Backends, nach Bauteilen geordnet |
+| `admin.js` | Grundlage jeder Backend-Seite: Senden, Menü, Auswahllisten, Ziehen, Seitenbaum |
+| `editor.js` | Editor: Blöcke, Speichern, Start |
+| `schreiben.js` | Textfelder, Verlauf, Formate, Tabellen, Quelltext, Rechtsklick |
+| `dateien.js` | Bilder und Dateien eines Eintrags, Bilddialog, Hochladen |
+| `felder.js` | Felder der Seitentypen |
 | `liste.php` | Gemeinsame Tabelle für Listen im Backend |
 | `html.php` | Erlaubnisliste für Editor-HTML |
 | `media.php` | Upload, Größen, Zuschnitte, geschützte Auslieferung |
 | `frontend.php` | Öffentliche Adressen und Helfer für Vorlagen |
 | `template.php` | Vorlagen mit automatischem Maskieren |
+
+Die Skripte des Backends sind einfache Dateien ohne Module. `app.php` nennt sie in `BACKEND_DATEIEN`, in dieser Reihenfolge lädt sie jede Backend-Seite; ein neues Skript muss dort eingetragen werden. Die drei Teile des Editors teilen sich das Objekt `ed`, das `editor.js` anlegt: Was ein Teil anderen anbietet, steht in seinem `return`, alles andere bleibt innen.
+
+Beim Speichern prüft `eintrag_uebernehmen()` die Eingaben und gibt den geänderten Eintrag oder eine Meldung zurück. `admin_save()` kümmert sich um Sperre, Fassung und Schreiben.
+
+`core/` immer vollständig hochladen: `app.php` bindet alle PHP-Dateien ein, fehlt eine, antwortet die ganze Website mit einem Fehler.
 
 ## Datenablage
 

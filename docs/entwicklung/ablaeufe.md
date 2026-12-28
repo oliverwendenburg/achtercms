@@ -32,7 +32,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor A as Admin
-    participant Z as admin.php
+    participant Z as admin-konten.php
     participant D as data/
     A->>Z: GET /admin
     Z->>D: Gibt es Konten?
@@ -73,8 +73,8 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor R as Redakteur
-    participant J as admin.js
-    participant Z as admin.php
+    participant J as editor.js
+    participant Z as admin-editor.php
     participant S as store.php
     participant C as content/
     R->>Z: Neuer Artikel
@@ -102,8 +102,8 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor R as Redakteur
-    participant J as admin.js
-    participant Z as admin.php
+    participant J as dateien.js
+    participant Z as admin-editor.php
     participant M as media.php
     participant C as content/
     participant K as data/cache/
@@ -133,7 +133,7 @@ sequenceDiagram
 sequenceDiagram
     actor R as Redakteur
     participant J as admin.js
-    participant Z as admin.php
+    participant Z as admin-baum.php
     participant S as store.php
     R->>J: Seite ziehen und ablegen
     J->>Z: POST admin/tree (id, Ziel, Position)

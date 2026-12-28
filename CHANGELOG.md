@@ -5,6 +5,10 @@
 - Layout: Blöcke nebeneinander (1/4 bis 3/4) und Abschnitte, die selbst Blöcke enthalten
 - Neuer Block „Tabelle“ mit Überschrift und Option „Datentabelle“, Einfügen aus Excel und Numbers
 - Bestehende Einträge bleiben unverändert; Tabellen im Text lassen sich als Block herauslösen
+- Editor: Wer während des Speicherns weiterschreibt, verliert den Hinweis „Nicht gespeichert“ nicht mehr; ein Doppelklick speichert nur einmal
+- Nach einem Update lädt der Browser Stile und Skripte des Backends von selbst neu
+- Backend in kleinere Dateien aufgeteilt (siehe `docs/entwicklung/architektur.md`). `core/` beim Update vollständig hochladen
+- `tools/browser.mjs` prüft den Editor in einem echten Browser
 
 ## 1.0.0 – 28.12.2026
 Erstes Release.

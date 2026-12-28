@@ -105,77 +105,83 @@ function admin_edit(array $u, array $i): never {
         .($list ? '' : ($page && $on ? '<div class="loeschzone"><button type="button" class="gefahr" disabled>Seite löschen</button><p class="leise">Erst offline nehmen, dann lässt sich die Seite löschen.</p></div>' : '<form method="post" action="'.$base.'admin/delete/'.e($i['id']).'" class="loeschzone" data-confirm="'.($page ? 'Seite' : 'Artikel').' wirklich löschen?">'.csrf_field()
         .'<button class="gefahr">'.($page ? 'Seite' : 'Artikel').' löschen</button></form>')), $u, $page ? $i['id'] : 'artikel');
 }
-// Speichert aus dem Editor: Versionsprüfung, HTML-Filter, Adresse, Status
+// Übernimmt die Eingaben des Editors in den Eintrag: Titel, Bilder, Lage im Baum, Felder, Blöcke, Status.
+// Gibt den geänderten Eintrag zurück oder eine Meldung, wenn etwas nicht stimmt; geschrieben wird hier nichts.
+function eintrag_uebernehmen(array $i, array $in): array|string {
+    global $base;
+    $title = trim((string)($in['title'] ?? ''));
+    if ($title === '') return 'Bitte einen Titel eingeben.';
+    $images = [];
+    foreach ((array)($in['images'] ?? []) as $img) {
+        $file = basename((string)($img['file'] ?? ''));
+        if (preg_match('/\.(jpe?g|png|gif|webp)$/i', $file) && is_file(content_dir($i['dir'])."/$file")) $images[] = ['file' => $file, 'caption' => trim((string)($img['caption'] ?? '')),
+            'focus' => preg_match('/^(100|\d\d?) (100|\d\d?)$/', (string)($img['focus'] ?? '')) ? $img['focus'] : ''];
+    }
+    // Adresse bleibt nach dem ersten Veröffentlichen stabil
+    if ($i['type'] === 'page') {
+        $parent = (string)($in['parent'] ?? '');
+        $pages = items('page');
+        for ($x = $parent, $n = 0; $x !== '' && $n < 50; $x = $pages[$x]['parent'] ?? '', $n++)
+            if ($x === $i['id'] || !isset($pages[$x])) return 'Diese übergeordnete Seite ist nicht möglich.';
+        $moved = $parent !== ($i['parent'] ?? '');
+        $area = (string)($in['area'] ?? '');
+        $i['parent'] = $parent; $i['menu'] = $area === 'menu'; $i['footer'] = $area === 'footer';
+        if ($i['template'] === 'artikel') $in['status'] = 'online';
+        elseif ($moved) $i['slug'] = unique_slug($i['slug'], $i);
+        $typen = seitentypen();
+        $typ = $in['template'] ?? null;
+        if (is_string($typ) && ($i['template'] === '' || isset($typen[$i['template']])) && ($typ === '' || isset($typen[$typ]))) $i['template'] = $typ;
+    }
+    if (($i['template'] ?? '') !== 'artikel' && $i['status'] !== 'online' && empty($i['published'])) $i['slug'] = unique_slug($title, $i);
+    $schema = seitentyp(item_typ($i))['felder'];
+    if ($schema) {
+        $werte = felder_pruefen($schema, (array)($in['felder'] ?? []), $i['felder'], array_column($images, 'file'), array_column($i['dateien'], 'file'));
+        if (is_string($werte)) return $werte;
+        $i['felder'] = $werte;
+    }
+    $i['title'] = $title;
+    $date = str_replace('T', ' ', (string)($in['date'] ?? ''));
+    if (preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d$/', $date)) $i['date'] = $date;
+    $i['images'] = $images;
+    // Zum Löschen vorgemerkte Dateien fallen weg; in den Papierkorb legt sie admin_save
+    $weg = array_map(fn($f) => basename((string)$f), (array)($in['loeschen'] ?? []));
+    $titel = [];
+    foreach ((array)($in['dateien'] ?? []) as $d) $titel[(string)($d['file'] ?? '')] = mb_substr(trim(str_replace(["\r", "\n"], ' ', (string)($d['title'] ?? ''))), 0, 200);
+    $dateien = [];
+    foreach ($i['dateien'] as $d) if (!in_array($d['file'], $weg, true)) $dateien[] = ['title' => ($titel[$d['file']] ?? '') ?: $d['title']] + $d;
+    // Text säubern, Adressen zurück auf media/…
+    $saeubern = fn(string $h) => clean_html(str_replace(['src="'.$base.'media/', 'href="'.$base.'media/'], ['src="media/', 'href="media/'], $h));
+    $arten = seitentyp(item_typ($i))['bloecke'];
+    $bloecke = bloecke_pruefen($arten, (array)($in['bloecke'] ?? []), array_column($images, 'file'), array_column($dateien, 'file'), $saeubern, $i['bloecke']);
+    if (is_string($bloecke)) return $bloecke;
+    $i['html'] = implode("\n", array_filter(array_column(bloecke_flach($bloecke), 'html')));
+    $galerie = array_values(array_filter($bloecke, fn($b) => $b['typ'] === 'seitengalerie'));
+    $i['distribute'] = ($galerie[0]['verteilen'] ?? '') === '1';
+    // Ein leerer Text mit Seitengalerie ist der Normalfall und braucht keine Blöcke
+    if (array_column($bloecke, 'typ') === ['seitengalerie']) array_unshift($bloecke, ['typ' => 'text', 'html' => '']);
+    $i['bloecke'] = bloecke_noetig($bloecke) ? $bloecke : [];
+    $i['dateien'] = $dateien;
+    $i['status'] = ($in['status'] ?? '') === 'online' ? 'online' : 'draft';
+    if ($i['status'] === 'online') $i['published'] = true;
+    return $i;
+}
+// Speichert aus dem Editor: Sperre, Prüfung der Fassung, Schreiben. Den Inhalt prüft eintrag_uebernehmen.
 function admin_save(array $u, array $old): never {
     $in = json_decode(file_get_contents('php://input'), true);
     if (!is_array($in)) json_out(['error' => 'Ungültige Daten'], 400);
     locked(function () use ($u, $in, $old) {
-        global $base;
         $i = item_get($old['id']);
         $bisher = $i;
         if ((int)($in['version'] ?? 0) !== $i['version']) json_out(['error' => 'Jemand anderes hat inzwischen gespeichert. Bitte Text kopieren und die Seite neu laden.'], 409);
         if ($i['roh']) json_out(['error' => 'Die Textdatei enthält beschädigte Daten ('.implode(', ', array_keys($i['roh'])).'). Speichern würde sie verlieren; bitte die Administration fragen.'], 409);
-        $title = trim((string)($in['title'] ?? ''));
-        if ($title === '') json_out(['error' => 'Bitte einen Titel eingeben.'], 400);
-        $images = [];
-        foreach ((array)($in['images'] ?? []) as $img) {
-            $file = basename((string)($img['file'] ?? ''));
-            if (preg_match('/\.(jpe?g|png|gif|webp)$/i', $file) && is_file(content_dir($i['dir'])."/$file")) $images[] = ['file' => $file, 'caption' => trim((string)($img['caption'] ?? '')),
-                'focus' => preg_match('/^(100|\d\d?) (100|\d\d?)$/', (string)($img['focus'] ?? '')) ? $img['focus'] : ''];
-        }
-        // Adresse bleibt nach dem ersten Veröffentlichen stabil
-        if ($i['type'] === 'page') {
-            $parent = (string)($in['parent'] ?? '');
-            $pages = items('page');
-            for ($x = $parent, $n = 0; $x !== '' && $n < 50; $x = $pages[$x]['parent'] ?? '', $n++)
-                if ($x === $i['id'] || !isset($pages[$x])) json_out(['error' => 'Diese übergeordnete Seite ist nicht möglich.'], 400);
-            $moved = $parent !== ($i['parent'] ?? '');
-            $area = (string)($in['area'] ?? '');
-            $i['parent'] = $parent; $i['menu'] = $area === 'menu'; $i['footer'] = $area === 'footer';
-            if ($i['template'] === 'artikel') $in['status'] = 'online';
-            elseif ($moved) $i['slug'] = unique_slug($i['slug'], $i);
-            $typen = seitentypen();
-            $typ = $in['template'] ?? null;
-            if (is_string($typ) && ($i['template'] === '' || isset($typen[$i['template']])) && ($typ === '' || isset($typen[$typ]))) $i['template'] = $typ;
-        }
-        if (($i['template'] ?? '') !== 'artikel' && $i['status'] !== 'online' && empty($i['published'])) $i['slug'] = unique_slug($title, $i);
-        $schema = seitentyp(item_typ($i))['felder'];
-        if ($schema) {
-            $werte = felder_pruefen($schema, (array)($in['felder'] ?? []), $i['felder'], array_column($images, 'file'), array_column($i['dateien'], 'file'));
-            if (is_string($werte)) json_out(['error' => $werte], 400);
-            $i['felder'] = $werte;
-        }
-        $i['title'] = $title;
-        $date = str_replace('T', ' ', (string)($in['date'] ?? ''));
-        if (preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d$/', $date)) $i['date'] = $date;
-        $i['images'] = $images;
-        // Zum Löschen vorgemerkte Dateien wandern in den Papierkorb
-        $weg = array_map(fn($f) => basename((string)$f), (array)($in['loeschen'] ?? []));
-        $titel = [];
-        foreach ((array)($in['dateien'] ?? []) as $d) $titel[(string)($d['file'] ?? '')] = mb_substr(trim(str_replace(["\r", "\n"], ' ', (string)($d['title'] ?? ''))), 0, 200);
-        $dateien = [];
-        foreach ($i['dateien'] as $d) if (!in_array($d['file'], $weg, true)) $dateien[] = ['title' => ($titel[$d['file']] ?? '') ?: $d['title']] + $d;
-        // Text säubern, Adressen zurück auf media/…
-        $saeubern = fn(string $h) => clean_html(str_replace(['src="'.$base.'media/', 'href="'.$base.'media/'], ['src="media/', 'href="media/'], $h));
-        $arten = seitentyp(item_typ($i))['bloecke'];
-        $bloecke = bloecke_pruefen($arten, (array)($in['bloecke'] ?? []), array_column($images, 'file'), array_column($dateien, 'file'), $saeubern, $i['bloecke']);
-        if (is_string($bloecke)) json_out(['error' => $bloecke], 400);
-        $i['html'] = implode("\n", array_filter(array_column(bloecke_flach($bloecke), 'html')));
-        $galerie = array_values(array_filter($bloecke, fn($b) => $b['typ'] === 'seitengalerie'));
-        $i['distribute'] = ($galerie[0]['verteilen'] ?? '') === '1';
-        // Ein leerer Text mit Seitengalerie ist der Normalfall und braucht keine Blöcke
-        if (array_column($bloecke, 'typ') === ['seitengalerie']) array_unshift($bloecke, ['typ' => 'text', 'html' => '']);
-        $i['bloecke'] = bloecke_noetig($bloecke) ? $bloecke : [];
-        $vorhanden = array_column($i['dateien'], 'file');
-        $i['dateien'] = $dateien;
-        $i['status'] = ($in['status'] ?? '') === 'online' ? 'online' : 'draft';
-        if ($i['status'] === 'online') $i['published'] = true;
+        $i = eintrag_uebernehmen($i, $in);
+        if (is_string($i)) json_out(['error' => $i], 400);
         $i['version']++; $i['updated'] = date('Y-m-d H:i');
         $geaendert = fassung_inhalt($bisher) != fassung_inhalt($i);
         if ($geaendert) { fassung_merken($bisher); $i['sonst']['bearbeiter'] = $u['name']; }
         item_put($i);
         // erst nach dem gelungenen Speichern, sonst fehlten die Dateien im alten Stand
-        foreach ($weg as $f) if (in_array($f, $vorhanden, true)) datei_aufheben($i, $f);
+        foreach (array_diff(array_column($bisher['dateien'], 'file'), array_column($i['dateien'], 'file')) as $f) datei_aufheben($i, $f);
         json_out(['ok' => true, 'version' => $i['version'], 'status' => $i['status']]);
     });
     exit;
