@@ -30,3 +30,7 @@ Danach in Claude Code: `/opsx:propose <Idee>`, umsetzen mit `/opsx:apply`, absch
 ## Stand der Qualitätssicherung
 
 `python3 tools/test.py` prüft Speichern, Sitzung, Felder und Dateifreigabe an einer Wegwerf-Kopie von `site/`. Es braucht nur Python und php.
+
+`node tools/browser.mjs` bedient den Editor in einem echten Browser mit Maus und Tastatur: schreiben, Blöcke ziehen, Tabellen, Dateien, Felder, speichern. Es braucht Node ab Version 22 und Chrome oder Chromium.
+
+Vor einem Umbau ohne sichtbare Änderung einmal `node tools/browser.mjs --stand /tmp/stand` aufrufen, danach nach jedem Schritt noch einmal: Der zweite Aufruf vergleicht die berechneten Stile aller Ansichten und die gesendeten Daten mit dem ersten.
