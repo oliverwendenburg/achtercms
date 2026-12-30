@@ -22,11 +22,13 @@ function out(mixed ...$values): string {
     return $s;
 }
 
-// Datei aus dem Theme der Website, sonst aus core/theme, sonst aus theme/ eines aktiven Moduls
+// Datei aus dem Theme der Website, sonst aus einem andockenden Modul, aus core/theme oder theme/ eines anderen Moduls
 function theme_file(string $rel): ?string {
     global $config;
-    $module = array_map(fn($m) => module_dir($m).'/theme/', $config['modules'] ?? []);
-    foreach ([SITE.'/theme/', __DIR__.'/theme/', ...$module] as $dir) if (is_file($dir.$rel)) return $dir.$rel;
+    // Module mit andocken.php dürfen Vorlagen des Kerns ersetzen, die übrigen ergänzen nur
+    $vor = array_keys(andocken());
+    $ordner = fn(array $namen) => array_map(fn($m) => module_dir($m).'/theme/', $namen);
+    foreach ([SITE.'/theme/', ...$ordner($vor), __DIR__.'/theme/', ...$ordner(array_diff($config['modules'] ?? [], $vor))] as $dir) if (is_file($dir.$rel)) return $dir.$rel;
     return null;
 }
 // Einstellungen aus theme/theme.php
@@ -100,6 +102,7 @@ function view(string $name, array $data = []): void {
     $GLOBALS['view'] = $data; $GLOBALS['layout'] = 'standard';
     $data['content'] = template("templates/$name", $data);
     header('Content-Type: text/html; charset=utf-8');
+    if (geschlossen()) header('Cache-Control: private, no-store');
     header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'");
     $seite = (string)template('layouts/'.$GLOBALS['layout'], $data);
     if (!empty($data['page']['bloecke'])) $seite = str_replace('</head>', '<link rel="stylesheet" href="'.e(asset('bloecke.css')).'">'."\n</head>", $seite);

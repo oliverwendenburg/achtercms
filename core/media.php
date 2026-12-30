@@ -67,7 +67,7 @@ function media_serve(string $path): never {
         if ((!is_file($out) || filemtime($out) < filemtime($src)) && !image_resize($src, $out, (int)$m[2])) $out = $src;
     }
     header('Content-Type: '.(getimagesize($out)['mime'] ?? 'image/jpeg'));
-    header('Cache-Control: '.($public ? 'max-age=86400' : 'private, no-store'));
+    header('Cache-Control: '.($public && !geschlossen() ? 'max-age=86400' : 'private, no-store'));
     readfile($out); exit;
 }
 // Andere Dateien liegen wie Bilder beim Eintrag. Öffentlich sind sie nur, wenn Text oder Blöcke sie verwenden.
@@ -77,7 +77,7 @@ function media_datei(string $id, string $file): never {
     if (!is_file($src)) not_found();
     $public = visible($item) && datei_verwendet(item_read($item['dir']), $file);
     if (!$public && !(($u = user()) && can_edit($u, $item))) not_found();
-    datei_senden($src, $public);
+    datei_senden($src, $public && !geschlossen());
 }
 // Adresse einer verkleinerten Fassung
 function media_url(string $id, string $file, int $size): string {
@@ -123,7 +123,7 @@ function media_upload(string $id, array $f): ?string {
     $name = slugify(pathinfo($f['name'], PATHINFO_FILENAME));
     if ($name === 'seite' || $name === 'artikel') $name .= '-datei';
     $ext = '.'.($datei ? $endung : ($type === IMAGETYPE_PNG ? 'png' : 'jpg'));
-    $dir = content_dir(items()[$id]['dir']);
+    $dir = content_dir(alle()[$id]['dir']);
     for ($n = 1, $file = $name.$ext; is_file("$dir/$file"); $n++) $file = "$name-$n$ext";
     if (!$datei) return image_resize($f['tmp_name'], "$dir/$file", 4096) ? $file : null;
     // zusammengesetzte Dateien kommen nicht direkt von PHP und werden verschoben

@@ -2,6 +2,7 @@
 // AchterCMS: Einstieg. Die Site-index.php setzt SITE und bindet diese Datei ein.
 declare(strict_types=1);
 require __DIR__.'/store.php';
+require __DIR__.'/andocken.php';
 require __DIR__.'/auth.php';
 require __DIR__.'/html.php';
 require __DIR__.'/media.php';
@@ -36,7 +37,6 @@ set_exception_handler(function (Throwable $e) {
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 if (preg_match('~^(data|core|content|modules)(/|$)~', $path)) { http_response_code(403); exit; }
-if (str_starts_with($path, 'media/')) media_serve($path);
 if (str_starts_with($path, 'theme/')) asset_serve($path);
 if ($path === 'logo') logo_serve();
 // Dateien des Backends; Skripte lädt admin_page in dieser Reihenfolge
@@ -47,6 +47,14 @@ if (isset(BACKEND_DATEIEN[$path])) {
     header('Cache-Control: '.(isset($_GET['v']) ? 'max-age=31536000' : 'no-cache'));   // mit ?v=… ändert sich die Adresse bei jedem Update
     readfile(__DIR__.'/'.$path); exit;
 }
+andocken();   // fehlt ein Modul, endet der Aufruf hier
+if (isset(modul_dateien()[$path])) {
+    header('Content-Type: '.(str_ends_with($path, '.js') ? 'text/javascript' : 'text/css').'; charset=utf-8');
+    header('Cache-Control: '.(isset($_GET['v']) ? 'max-age=31536000' : 'no-cache'));
+    readfile(modul_dateien()[$path]); exit;
+}
+zugang_pruefen($path);
+if (str_starts_with($path, 'media/')) media_serve($path);
 if (in_array('archiv', $config['modules'] ?? [], true)) ensure_archive();
 if ($path === 'admin' || str_starts_with($path, 'admin/')) admin_route(substr($path, 6));
 else frontend_route($path);

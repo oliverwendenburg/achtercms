@@ -4,7 +4,7 @@
 const FASSUNGEN_MAX = 30;
 
 // Verzeichnis der Fassungen eines Eintrags
-function fassungen_dir(array $i, string $sub = ''): string { return content_dir(items()[$i['id']]['dir']).'/.fassungen'.($sub ? "/$sub" : ''); }
+function fassungen_dir(array $i, string $sub = ''): string { return content_dir(alle()[$i['id']]['dir']).'/.fassungen'.($sub ? "/$sub" : ''); }
 // Der Teil eines Eintrags, den eine Fassung festhält
 function fassung_inhalt(array $i): array {
     return ['title' => $i['title'], 'html' => $i['html'], 'bloecke' => array_values($i['bloecke']), 'felder' => $i['felder'], 'distribute' => !empty($i['distribute']),
@@ -34,7 +34,7 @@ function fassung_merken(array $alt): void {
 }
 // Entfernte Datei aufheben statt löschen
 function datei_aufheben(array $i, string $name): void {
-    $pfad = content_dir(items()[$i['id']]['dir'])."/$name";
+    $pfad = content_dir(alle()[$i['id']]['dir'])."/$name";
     if (!is_file($pfad)) return;
     $dir = fassungen_dir($i, 'dateien');
     if (!is_dir($dir)) mkdir($dir, 0775, true);
@@ -43,7 +43,7 @@ function datei_aufheben(array $i, string $name): void {
 }
 // Aufgehobene Datei zurückholen; true, wenn sie danach wieder da ist
 function datei_zurueck(array $i, string $name): bool {
-    $pfad = content_dir(items()[$i['id']]['dir'])."/$name";
+    $pfad = content_dir(alle()[$i['id']]['dir'])."/$name";
     if (is_file($pfad)) return true;
     $treffer = array_filter(glob(fassungen_dir($i, 'dateien').'/*') ?: [], fn($f) => preg_replace('/^\d+-/', '', basename($f)) === $name);
     natsort($treffer);
@@ -57,6 +57,7 @@ function admin_fassungen(array $u, array $i, bool $post): never {
             $neu = item_get($i['id']);
             if ((int)($_POST['version'] ?? 0) !== $neu['version']) { http_response_code(409); exit('Jemand anderes hat inzwischen gespeichert. Bitte die Seite neu laden.'); }
             $f = fassung_lesen($neu, (string)($_POST['fassung'] ?? '')) ?? not_found();
+            $bisher = $neu; $vorher = adressen($neu['id']);
             fassung_merken($neu);   // so lässt sich auch das Wiederherstellen zurücknehmen
             foreach (['title', 'html', 'bloecke', 'felder', 'distribute', 'images'] as $k) $neu[$k] = $f[$k];
             $neu['images'] = array_values(array_filter($f['images'], fn($b) => datei_zurueck($neu, basename($b['file']))));
@@ -64,9 +65,10 @@ function admin_fassungen(array $u, array $i, bool $post): never {
             $titel = array_column($f['dateien'], 'title', 'file');
             $neu['dateien'] = array_map(fn($d) => ['title' => $titel[$d['file']] ?? $d['title']] + $d, dateien_lesen(content_dir($neu['dir'])));
             $neu['roh'] = [];
-            $neu['sonst']['bearbeiter'] = $u['name'];
+            $neu['sonst']['bearbeiter'] = $u['anzeige'] ?? $u['name'];
             $neu['version']++;
             item_put($neu);
+            melden('wiederhergestellt', $neu['id'], $bisher, $neu, $vorher);
         });
         redirect('admin/edit/'.$i['id']);
     }

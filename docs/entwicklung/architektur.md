@@ -8,9 +8,11 @@ AchterCMS ist eine PHP-Anwendung ohne Datenbank, ohne Composer und ohne Build-Sc
 flowchart LR
     B[Browser] --> I[index.php der Website]
     I --> A[core/app.php]
-    A -->|media/, theme/, logo| D[Datei ausliefern]
-    A -->|admin/...| AD[core/admin.php]
-    A -->|sonst| F[core/frontend.php]
+    A -->|theme/, logo| D[Datei ausliefern]
+    A --> Z[Zugangsprüfung der Module]
+    Z -->|media/| D
+    Z -->|admin/...| AD[core/admin.php]
+    Z -->|sonst| F[core/frontend.php]
     F --> M[modules/*/module.php]
     F --> T[core/template.php]
     T --> TH[theme/ der Website, ersatzweise core/theme/]
@@ -38,7 +40,8 @@ flowchart LR
 |---|---|
 | `app.php` | Adresse auswerten und verteilen |
 | `store.php` | Lesen, Schreiben, Index, Adressen |
-| `auth.php` | Konten, Sitzung, CSRF, Sperre, Rechte |
+| `auth.php` | Konten, Sitzung, CSRF, Sperre |
+| `andocken.php` | Andockstellen für Module, Rechteprüfung `darf()` |
 | `admin.php` | Backend: Seitengerüst, Verteiler, Helfer, Artikelliste |
 | `admin-baum.php` | Seitenbaum, neue Seiten, Verschieben |
 | `admin-editor.php` | Editorseite, Werkzeugleiste, Speichern, Hochladen |
@@ -71,7 +74,7 @@ content/
   _drafts/  _trash/                 Entwürfe und Papierkorb
 data/
   users.php, roles.json             Konten und Rechte
-  content-index-v3.json             Index, jederzeit neu aufbaubar
+  content-index-v4.json             Index, jederzeit neu aufbaubar
   cache/                            verkleinerte Bilder
   suche-index.php, suche.stand      Modul Suche
   statistik/                        heute.json, JJJJ-MM.json
@@ -82,12 +85,12 @@ Eine Textdatei besteht aus Feldern `Name: Wert`, getrennt durch eine Zeile `----
 
 Seitentypen legen ihre Werte als JSON im Feld `Felder` ab. Blöcke stehen als JSON im Feld `Bloecke`; `Text` enthält dann die Texte aller Blöcke hintereinander (Anriss, Suche). Besteht ein Eintrag nur aus Text und Seitengalerie, gibt es kein Feld `Bloecke`. Dateien liegen im Ordner des Eintrags, ihr Name in `<datei>.txt`.
 
-**Index:** Listen und Menüs lesen nur `content-index-v3.json`. Ordner, die von Hand angelegt werden, erscheinen erst nach "Index neu aufbauen". Ändert sich das Format, wird die Versionszahl im Dateinamen erhöht.
+**Index:** Listen und Menüs lesen nur `content-index-v4.json`. Ordner, die von Hand angelegt werden, erscheinen erst nach "Index neu aufbauen". Ändert sich das Format, wird die Versionszahl im Dateinamen erhöht.
 
 ## Schnittstelle für Themes
 
 - `theme/layouts/`, `theme/templates/`, `theme/snippets/`, `theme/assets/`, `theme/theme.php`
-- Jede fehlende Datei kommt einzeln aus `core/theme/`, sonst aus `theme/` eines aktiven Moduls.
+- Jede fehlende Datei kommt einzeln aus `core/theme/`, sonst aus `theme/` eines aktiven Moduls. Module mit `andocken.php` stehen zwischen Website und `core/theme/` und dürfen Vorlagen des Kerns ersetzen.
 - `<?= $wert ?>` maskiert immer. Fertiges HTML wird mit `html()` gekennzeichnet. `echo` und `print` sind verboten.
 - `theme()['daten'][<Vorlage>]` ergänzt Daten für eine Vorlage, `'*'` für alle.
 - Die Zeile `Template: name` in `seite.txt` wählt `templates/name.php`.
@@ -140,6 +143,30 @@ return ['titel' => 'Name', 'darf' => fn(array $u) => true,
 
 Ein Modul liegt in `modules/` neben dem Kern oder in `modules/` der Website (diese gehen vor). Es kann eigene Vorlagen in `theme/` mitbringen. Es wird in `config.php` unter `modules` eingetragen. Die Reihenfolge zählt: `statistik` steht als erstes, `suche` vor Modulen, deren Seiten das Suchfeld zeigen. Das CSRF-Token prüft der Kern bei jedem POST im Backend.
 
+### Andockstellen
+
+Mit `modules/<name>/andocken.php` erweitert ein Modul den Kern, ohne dass dieser es kennt. Die Datei gibt ein Array zurück, jeder Schlüssel ist freiwillig; unbekannte Schlüssel sind ein Fehler. `module.php` ist für ein solches Modul nicht nötig.
+
+| Schlüssel | Wert | Zweck |
+|---|---|---|
+| `zugang` | `fn(string $path): void` | jeden Aufruf vor Seiten, Modulseiten und Dateien prüfen; zum Abweisen umleiten oder beenden. `theme/`, `logo` und die Dateien des Backends sind ausgenommen |
+| `konto` | `fn(): ?array` | angemeldete Person: `name`, `anzeige`, `role`. Ohne `role` hat sie keine Rechte, `admin` darf alles |
+| `darf` | `fn(?array $u, string $was, array $meta): ?bool` | `lesen`, `bearbeiten`, `anlegen`, `verschieben`, `loeschen`: erlauben, ablehnen oder mit `null` dem Kern überlassen |
+| `seitentypen` | Array wie im Theme | Felder und Blockarten; bei gleichem Namen geht das Theme vor |
+| `eigenschaften` | `['zeigen' => fn($u, $item): string, 'pruefen' => fn($u, $alt, $eingabe, $neu): array\|string]` | eigener Bereich im Editor. Benannte Eingaben gehen beim Speichern mit (Namen mit `[]` als Liste); `pruefen` gibt die Werte oder eine Meldung zurück |
+| `geaendert` | `fn(string $was, ?array $alt, ?array $neu): void` | nach `gespeichert`, `verschoben`, `wiederhergestellt`, `geloescht`; `$alt` und `$neu` enthalten die Adresse in `url` |
+| `backend` | Dateinamen | `.js` und `.css` aus dem Modulordner, geladen nach denen des Kerns |
+
+**Rechte.** `darf()` im Kern ist die einzige Stelle. Lehnt ein Modul ab, gilt das, auch für Admins. Lesen gilt nur, wenn auch alle übergeordneten Seiten lesbar sind, alle anderen Rechte setzen Lesen voraus. Sagt kein Modul etwas, gilt die Regel des Kerns; Konten aus Modulen dürfen nach ihr nur lesen.
+
+**Listen.** `items()` und `children()` liefern nur, was die angemeldete Person lesen darf, und sind für alle Ausgaben. `alle()` und `kinder_alle()` liefern alles und sind nur zum Schreiben und Prüfen da. `visible()` fragt allein nach veröffentlicht oder Entwurf. Ein Modul, das Inhalte in eine Datei für alle schreibt (wie die Suche), sammelt mit `alle()` und filtert beim Ausgeben mit `lesbar()`.
+
+**Eigenschaften** stehen als JSON im Feld `Eigenschaften`, je Modul ein Abschnitt, und im Index; `darf()` liest sie aus `$meta['eigenschaften'][<modul>]`. Fehlt das Modul, bleiben sie stehen. Fassungen halten sie nicht fest. Ist das Feld unlesbar, sieht die Seite nur noch ein Admin.
+
+**Konten aus Modulen** heißen intern `modulname:name` und treffen so nie ein lokales Konto; die lokale Anmeldung geht vor. Meldet ein Modul jemanden an, ruft es `session_boot()` und `session_regenerate_id(true)` auf. Verwaltungsseiten anderer Module sehen solche Konten nur, wenn diese `'fremdkonten' => true` angeben.
+
+**Im Fehlerfall zu.** Fehlt ein eingetragenes Modul oder scheitern `zugang`, `konto` oder `darf`, antwortet die Website mit einem Fehler. Ein Fehler in `geaendert` wird nur protokolliert. Regelt ein Modul Zugang oder Rechte, sind Seiten und Dateien als privat und nicht speicherbar gekennzeichnet.
+
 ## Sicherheit
 
 | Risiko | Maßnahme |
@@ -151,6 +178,7 @@ Ein Modul liegt in `modules/` neben dem Kern oder in `modules/` der Website (die
 | Schadhafte Uploads | Bilder werden neu kodiert, sonst nur PDF |
 | Direkter Dateizugriff | `data/`, `core/`, `content/`, `modules/` gesperrt |
 | Entwürfe einsehen | Medien von Entwürfen nur für Berechtigte |
+| Gesperrte Seiten einsehen | `items()` filtert nach `darf()`, direkter Aufruf wie eine unbekannte Adresse |
 
 
 ## Grenzen

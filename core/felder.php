@@ -18,10 +18,19 @@ function felder_normal(array $felder, bool $liste = true): array {
     }
     return $aus;
 }
+// Die Beschreibungen aus Theme und Modulen. Bei gleichem Namen geht das Theme vor.
+function typ_angaben(): array {
+    $alle = theme()['seitentypen'] ?? [];
+    foreach (haken('seitentypen') as $typen) foreach ($typen as $name => $t) {
+        $da = $alle[$name] ?? [];
+        foreach (['felder', 'bloecke'] as $k) if (isset($da[$k]) || isset($t[$k])) $da[$k] = ($da[$k] ?? []) + ($t[$k] ?? []);
+        $alle[$name] = $da + $t;
+    }
+    return $alle;
+}
 // Vererbung: "seite" ist die Basis. "artikel" und eigene Typen erben ihre Felder und Blöcke ("erbt" nennt den Elterntyp).
 function seitentyp(string $name, array $gesehen = []): array {
-    $alle = theme()['seitentypen'] ?? [];
-    $t = $alle[$name] ?? [];
+    $t = typ_angaben()[$name] ?? [];
     $eltern = $name === 'seite' || isset($gesehen[$name]) ? ['felder' => [], 'bloecke' => BLOCKARTEN] : seitentyp($t['erbt'] ?? 'seite', $gesehen + [$name => true]);
     $bloecke = ($t['bloecke'] ?? []) + $eltern['bloecke'];
     return ['titel' => $t['titel'] ?? ucfirst($name), 'felder' => felder_normal(($t['felder'] ?? []) + $eltern['felder']),
@@ -29,7 +38,7 @@ function seitentyp(string $name, array $gesehen = []): array {
 }
 // Die wählbaren Seitentypen des Themes
 function seitentypen(): array {
-    $namen = array_diff(array_keys(theme()['seitentypen'] ?? []), ['seite', 'artikel']);
+    $namen = array_diff(array_keys(typ_angaben()), ['seite', 'artikel']);
     return array_combine($namen, array_map(fn($n) => seitentyp($n), $namen));
 }
 // Typ eines Eintrags

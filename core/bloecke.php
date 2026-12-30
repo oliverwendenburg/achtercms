@@ -94,7 +94,7 @@ function datei_verwendet(array $item, string $file): bool {
     if (str_contains(rawurldecode(html_entity_decode($item['html'])), "media/{$item['id']}/$file\"")
         || in_array($file, werte_flach($item['bloecke']), true) || in_array($file, werte_flach($item['felder']), true)) return true;
     // von einer anderen sichtbaren Seite verlinkt
-    foreach (items() as $m) if (in_array("{$item['id']}/$file", $m['fremd'] ?? [], true) && visible($m)) return true;
+    foreach (alle() as $m) if (in_array("{$item['id']}/$file", $m['fremd'] ?? [], true) && visible($m)) return true;
     $bild = array_search($file, array_column($item['images'], 'file'), true);
     // Bilder: ohne Blöcke alle, sonst über die Seitengalerie; das erste Bild dient als Vorschaubild
     return $bild !== false && ($bild === 0 || !$item['bloecke'] || in_array('seitengalerie', array_column($item['bloecke'], 'typ'), true));

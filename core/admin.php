@@ -9,7 +9,8 @@ function admin_modules(array $u): array {
         $alle = [];
         foreach ($config['modules'] ?? [] as $name) if (is_file($f = module_dir($name).'/admin.php')) $alle[$name] = require $f;
     }
-    return array_filter($alle, fn($m) => $m['darf']($u));
+    // Konten aus Modulen sehen nur Seiten, die ausdrücklich dafür gedacht sind
+    return array_filter($alle, fn($m) => (!isset($u['modul']) || $u['role'] === 'admin' || !empty($m['fremdkonten'])) && $m['darf']($u));
 }
 // Menüeinträge der Module in der Seitenleiste
 function admin_module_links(array $u, string $active): string {
@@ -27,17 +28,17 @@ function admin_page(string $title, string $body, ?array $u = null, string $activ
     header('Cache-Control: no-store');
     echo '<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         .'<meta name="csrf" content="'.e($_SESSION['csrf']).'"><meta name="base" content="'.e($base).'"><title>'.e($title).' – AchterCMS</title>'
-        .'<link rel="icon" href="'.$base.'icon.svg?v=3"><link rel="stylesheet" href="'.backend_datei('admin.css').'">'.implode('', array_map(fn($n) => '<script src="'.backend_datei($n).'" defer></script>', array_keys(BACKEND_DATEIEN, 'text/javascript')));
+        .'<link rel="icon" href="'.$base.'icon.svg?v=3"><link rel="stylesheet" href="'.backend_datei('admin.css').'">'.implode('', array_map(fn($n) => '<script src="'.backend_datei($n).'" defer></script>', array_keys(BACKEND_DATEIEN, 'text/javascript'))).modul_kopf();
     if (!$u) { echo '<main class="gast">'.$body.'</main></html>'; exit; }
     $link = fn($to, $text, $key) => '<a class="eintrag"'.($active === $key ? ' aria-current="page"' : '').' href="'.$base.'admin/'.$to.'">'.$text.'</a>';
-    $pages = (roles()[$u['role']]['pages'] ?? false) || $u['role'] === 'admin';
+    $pages = darf_seiten($u);
     echo '<header class="kopf"><button type="button" id="menue" aria-label="Menü">☰</button><a class="marke" href="'.$base.'admin/"><img src="'.$base.'icon.svg?v=3" alt="AchterCMS" width="28" height="28"> '.e($config['name']).'</a>'
-        .'<nav><a href="'.$base.'" target="_blank">Website ↗</a><span class="wer">'.e($u['name']).'</span>'
+        .'<nav><a href="'.$base.'" target="_blank">Website ↗</a><span class="wer">'.e($u['anzeige'] ?? $u['name']).'</span>'
         .'<form method="post" action="'.$base.'admin/logout">'.csrf_field().'<button class="link">Abmelden</button></form></nav></header>'
         .'<div class="rahmen"><aside class="seitenleiste">'
-        .'<form method="post" action="'.$base.'admin/neu">'.csrf_field().'<button class="haupt breit">＋ Neuer Artikel</button></form>'
+        .(darf($u, 'anlegen', ['type' => 'article', 'parent' => '']) ? '<form method="post" action="'.$base.'admin/neu">'.csrf_field().'<button class="haupt breit">＋ Neuer Artikel</button></form>' : '')
         .($pages ? '<div id="baum">'.admin_areas($active).'</div>'
-            .'<form method="post" action="'.$base.'admin/neu-seite">'.csrf_field().'<button class="breit">＋ Neue Seite</button></form>'
+            .(darf($u, 'anlegen', ['type' => 'page', 'parent' => '']) ? '<form method="post" action="'.$base.'admin/neu-seite">'.csrf_field().'<button class="breit">＋ Neue Seite</button></form>' : '')
             : $link('', 'Artikel', 'artikel'))
         .admin_module_links($u, $active)
         .($u['role'] === 'admin' ? '<h3>Verwaltung</h3>'.$link('benutzer', 'Benutzer und Rechte', 'benutzer').$link('einstellungen', 'Einstellungen', 'einstellungen') : '')
@@ -49,18 +50,18 @@ function gast_kopf(): string {
     global $config;
     return '<img class="logo" src="'.e(logo_url()).'" alt=""><h1>'.e($config['name']).'</h1><p class="backend"><span>Backend</span></p>';
 }
-// Bricht ab, wenn das Konto keine Seiten ändern darf
-function may_pages(array $u): void { if (!can_edit($u, ['type' => 'page'])) { http_response_code(403); exit('Keine Berechtigung.'); } }
+// Bricht mit 403 ab, wenn die Bedingung nicht gilt
+function nur_wenn(bool $erlaubt): void { if (!$erlaubt) { http_response_code(403); exit('Keine Berechtigung.'); } }
 // Verstecktes Formularfeld mit CSRF-Schlüssel
 function csrf_field(): string { return '<input type="hidden" name="csrf" value="'.e($_SESSION['csrf']).'">'; }
 // Weiterleitung 303 relativ zur Website
 function redirect(string $to): never { global $base; header('Location: '.$base.$to, true, 303); exit; }
 // JSON antworten und beenden
 function json_out(array $d, int $code = 200): never { http_response_code($code); header('Content-Type: application/json'); echo json_encode($d); exit; }
-// Eintrag muss existieren und bearbeitbar sein
+// Eintrag muss existieren, lesbar und bearbeitbar sein. Nicht Lesbares sieht aus wie nicht vorhanden.
 function need(array $u, ?array $item): array {
-    if (!$item) not_found();
-    if (!can_edit($u, $item)) { http_response_code(403); exit('Keine Berechtigung.'); }
+    if (!$item || !darf($u, 'lesen', item_meta($item))) not_found();
+    nur_wenn(can_edit($u, alle()[$item['id']]));
     return $item;
 }
 // Pflichtfeld für Anmelde- und Kontoformulare
@@ -87,6 +88,7 @@ function admin_route(string $path): void {
             .field('Passwort', 'pass', 'password', 'autocomplete="current-password"').'<button class="haupt">Anmelden</button></form><p class="zurueck"><a href="'.$base.'">← Zur Website</a></p>');
     }
     if ($post) csrf_check();
+    if ($action !== 'logout') nur_wenn(backend_offen($u));
     match (true) {
         $action === '' => admin_list($u),
         $action === 'logout' && $post => (function () { $_SESSION = []; session_destroy(); redirect('admin/'); })(),
@@ -100,12 +102,15 @@ function admin_route(string $path): void {
         $action === 'upload' && $post => admin_upload(need($u, item_get($arg))),
         $action === 'teil' && $post => admin_teil(need($u, item_get($arg))),
         $action === 'delete' && $post => (function () use ($u, $arg) {
-            if ((need($u, item_get($arg))['template'] ?? '') === 'artikel') { http_response_code(409); exit('Die Artikelübersicht kann nicht gelöscht werden.'); }
+            need($u, item_get($arg));
+            nur_wenn(darf($u, 'loeschen', alle()[$arg]));
+            if ((item_get($arg)['template'] ?? '') === 'artikel') { http_response_code(409); exit('Die Artikelübersicht kann nicht gelöscht werden.'); }
             // Seiten in zwei Schritten: erst offline nehmen, dann löschen
             $target = item_get($arg);
             if ($target['type'] === 'page' && $target['status'] === 'online') { http_response_code(409); exit('Bitte die Seite zuerst offline nehmen (als Entwurf speichern), dann löschen.'); }
-            if (children($arg)) { http_response_code(409); exit('Die Seite hat Unterseiten. Bitte diese zuerst verschieben oder löschen.'); }
-            locked(fn() => item_delete($arg)); redirect('admin/');
+            if (kinder_alle($arg)) { http_response_code(409); exit('Die Seite hat Unterseiten. Bitte diese zuerst verschieben oder löschen.'); }
+            locked(function () use ($arg, $target) { $vorher = adressen($arg); item_delete($arg); melden('geloescht', $arg, $target, null, $vorher); });
+            redirect('admin/');
         })(),
         $action === 'vorschau' => (function () use ($u, $arg) { render_item(need($u, item_get($arg))); exit; })(),
         $action === 'benutzer' && $u['role'] === 'admin' => admin_users($u, $post),
@@ -128,7 +133,7 @@ function admin_list(array $u): never {
         $rows[] = [
             'bild' => $m['cover'] ? '<img loading="lazy" alt="" src="'.e(media_url($m['id'], $m['cover'], 400)).'">' : '',
             'titel' => '<a href="'.$link.'">'.e($m['title'] ?: 'Ohne Titel').'</a>',
-            'datum' => date('d.m.Y', strtotime($m['date'])), 'autor' => e($m['author']),
+            'datum' => date('d.m.Y', strtotime($m['date'])), 'autor' => e(preg_replace('/^[\w-]+:/', '', $m['author'])),
             'status' => '<span class="status '.($m['status'] === 'online' ? 'online">Online' : 'entwurf">Entwurf').'</span>',
             'tun' => '<a class="knopf klein" href="'.$link.'">Bearbeiten</a>',
         ];
@@ -154,4 +159,4 @@ function new_item(array $u, string $type, array $more = []): never {
     redirect("admin/edit/$id");
 }
 // Neuer Artikel
-function admin_new(array $u): never { new_item($u, 'article'); }
+function admin_new(array $u): never { nur_wenn(darf($u, 'anlegen', ['type' => 'article', 'parent' => ''])); new_item($u, 'article'); }

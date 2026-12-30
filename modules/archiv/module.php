@@ -13,6 +13,7 @@ return function (string $path): bool {
     $prefix = $year.($month ? sprintf('-%02d', $month) : '');
     $months = array_map(fn($i) => (int)substr($i['date'], 5, 2), array_filter($all, fn($i) => $year !== '' && str_starts_with($i['date'], $year)));
     $page = archive_page() ?: null;
+    if ($page && !lesbar($page)) return false;
     view('artikelliste', [
         'page' => $page ? item_get($page['id']) : null, 'title' => $page['title'] ?? 'Archiv', 'year' => $year, 'month' => $month,
         'years' => array_values(array_unique(array_map(fn($i) => substr($i['date'], 0, 4), $all))),

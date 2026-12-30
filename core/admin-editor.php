@@ -84,8 +84,8 @@ function admin_edit(array $u, array $i): never {
             $typ = '<label>Seitentyp<select name="template">'.$wahl.'</select></label>';
         }
         $props = $typ
-            .'<label>Übergeordnete Seite<select name="parent"><option value="">(oberste Ebene)</option>'.page_options($i['id'], $i['parent'] ?? '').'</select></label>'
-            .'<label>Verlinkt in<select name="area">'.$opts.'</select></label>'
+            .(darf($u, 'verschieben', item_meta($i)) ? '<label>Übergeordnete Seite<select name="parent"><option value="">(oberste Ebene)</option>'.page_options($i['id'], $i['parent'] ?? '').'</select></label>'
+                .'<label>Verlinkt in<select name="area">'.$opts.'</select></label>' : '')
             .($on ? '<p class="leise">Adresse: <a target="_blank" href="'.e(item_url(item_meta($i))).'">'.e(item_url(item_meta($i))).'</a></p>' : '')
             .($list ? '<a class="knopf breit" href="'.$base.'admin/">Artikel verwalten</a>' : '');
     } else $props = '<label>Datum<input type="datetime-local" name="date" value="'.e(str_replace(' ', 'T', $i['date'])).'" required></label>';
@@ -99,16 +99,17 @@ function admin_edit(array $u, array $i): never {
         .'<div class="spalten"><div class="schreiben">'
         .'<input name="title" class="titel" value="'.e($i['title']).'" placeholder="Titel" aria-label="Titel" required>'
         .'<div class="textfeld">'.toolbar().'<div id="bloecke" class="ebene"></div><textarea id="quelle" hidden aria-label="HTML-Quelltext"></textarea></div><div id="neuerblock"></div><div id="felder"></div></div>'
-        .'<div class="rand"><section><h2>Eigenschaften</h2>'.$props.'<p><a href="'.$base.'admin/fassungen/'.e($i['id']).'">Frühere Fassungen</a></p></section>'
+        .'<div class="rand"><section><h2>Eigenschaften</h2>'.$props.'<p><a href="'.$base.'admin/fassungen/'.e($i['id']).'">Frühere Fassungen</a></p></section>'.eigenschaften_html($u, $i)
         .'<section id="ablage"><h2>Dateien</h2><label class="knopf breit">＋ Dateien hochladen<input type="file" id="files" accept="image/*,'.implode(',', array_map(fn($e) => '.'.$e, array_keys(DATEITYPEN))).'" multiple hidden></label>'
         .'<p class="leise">Bilder, Dokumente, Video und Audio bis '.groesse(upload_max()).' je Datei. Auch zum Hierherziehen.</p><div id="bilder"></div><ul id="dateiliste"></ul></section></div></div></form>'
-        .($list ? '' : ($page && $on ? '<div class="loeschzone"><button type="button" class="gefahr" disabled>Seite löschen</button><p class="leise">Erst offline nehmen, dann lässt sich die Seite löschen.</p></div>' : '<form method="post" action="'.$base.'admin/delete/'.e($i['id']).'" class="loeschzone" data-confirm="'.($page ? 'Seite' : 'Artikel').' wirklich löschen?">'.csrf_field()
+        .($list || !darf($u, 'loeschen', item_meta($i)) ? '' : ($page && $on ? '<div class="loeschzone"><button type="button" class="gefahr" disabled>Seite löschen</button><p class="leise">Erst offline nehmen, dann lässt sich die Seite löschen.</p></div>' : '<form method="post" action="'.$base.'admin/delete/'.e($i['id']).'" class="loeschzone" data-confirm="'.($page ? 'Seite' : 'Artikel').' wirklich löschen?">'.csrf_field()
         .'<button class="gefahr">'.($page ? 'Seite' : 'Artikel').' löschen</button></form>')), $u, $page ? $i['id'] : 'artikel');
 }
 // Übernimmt die Eingaben des Editors in den Eintrag: Titel, Bilder, Lage im Baum, Felder, Blöcke, Status.
 // Gibt den geänderten Eintrag zurück oder eine Meldung, wenn etwas nicht stimmt; geschrieben wird hier nichts.
-function eintrag_uebernehmen(array $i, array $in): array|string {
+function eintrag_uebernehmen(array $i, array $in, array $u): array|string {
     global $base;
+    $alt = $i;
     $title = trim((string)($in['title'] ?? ''));
     if ($title === '') return 'Bitte einen Titel eingeben.';
     $images = [];
@@ -119,12 +120,15 @@ function eintrag_uebernehmen(array $i, array $in): array|string {
     }
     // Adresse bleibt nach dem ersten Veröffentlichen stabil
     if ($i['type'] === 'page') {
-        $parent = (string)($in['parent'] ?? '');
+        // nicht gesendet heißt unverändert, etwa ohne Recht zum Verschieben
+        $parent = (string)($in['parent'] ?? $i['parent'] ?? '');
         $pages = items('page');
         for ($x = $parent, $n = 0; $x !== '' && $n < 50; $x = $pages[$x]['parent'] ?? '', $n++)
             if ($x === $i['id'] || !isset($pages[$x])) return 'Diese übergeordnete Seite ist nicht möglich.';
         $moved = $parent !== ($i['parent'] ?? '');
-        $area = (string)($in['area'] ?? '');
+        $area = (string)($in['area'] ?? area($i));
+        if (($moved && !darf($u, 'anlegen', ['type' => 'page', 'parent' => $parent])) || (($moved || $area !== area($i)) && !darf($u, 'verschieben', item_meta($i))))
+            return 'Verschieben ist für diese Seite nicht erlaubt.';
         $i['parent'] = $parent; $i['menu'] = $area === 'menu'; $i['footer'] = $area === 'footer';
         if ($i['template'] === 'artikel') $in['status'] = 'online';
         elseif ($moved) $i['slug'] = unique_slug($i['slug'], $i);
@@ -163,6 +167,9 @@ function eintrag_uebernehmen(array $i, array $in): array|string {
     $i['dateien'] = $dateien;
     $i['status'] = ($in['status'] ?? '') === 'online' ? 'online' : 'draft';
     if ($i['status'] === 'online') $i['published'] = true;
+    $werte = eigenschaften_pruefen($u, $alt, $i, (array)($in['eigenschaften'] ?? []));
+    if (is_string($werte)) return $werte;
+    $i['eigenschaften'] = $werte;
     return $i;
 }
 // Speichert aus dem Editor: Sperre, Prüfung der Fassung, Schreiben. Den Inhalt prüft eintrag_uebernehmen.
@@ -174,14 +181,16 @@ function admin_save(array $u, array $old): never {
         $bisher = $i;
         if ((int)($in['version'] ?? 0) !== $i['version']) json_out(['error' => 'Jemand anderes hat inzwischen gespeichert. Bitte Text kopieren und die Seite neu laden.'], 409);
         if ($i['roh']) json_out(['error' => 'Die Textdatei enthält beschädigte Daten ('.implode(', ', array_keys($i['roh'])).'). Speichern würde sie verlieren; bitte die Administration fragen.'], 409);
-        $i = eintrag_uebernehmen($i, $in);
+        $i = eintrag_uebernehmen($i, $in, $u);
         if (is_string($i)) json_out(['error' => $i], 400);
         $i['version']++; $i['updated'] = date('Y-m-d H:i');
         $geaendert = fassung_inhalt($bisher) != fassung_inhalt($i);
-        if ($geaendert) { fassung_merken($bisher); $i['sonst']['bearbeiter'] = $u['name']; }
+        if ($geaendert) { fassung_merken($bisher); $i['sonst']['bearbeiter'] = $u['anzeige'] ?? $u['name']; }
+        $vorher = adressen($i['id']);
         item_put($i);
         // erst nach dem gelungenen Speichern, sonst fehlten die Dateien im alten Stand
         foreach (array_diff(array_column($bisher['dateien'], 'file'), array_column($i['dateien'], 'file')) as $f) datei_aufheben($i, $f);
+        melden('gespeichert', $i['id'], $bisher, $i, $vorher);
         json_out(['ok' => true, 'version' => $i['version'], 'status' => $i['status']]);
     });
     exit;

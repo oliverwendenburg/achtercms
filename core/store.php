@@ -4,8 +4,8 @@
 //   content/1_unser-verein/2_vorstand/seite.txt Unterseite
 //   content/artikel/2026/20261020_titel/        Artikel
 //   …/_drafts/…                                 Entwürfe
-// data/content-index-v3.json ist nur ein Zwischenspeicher und jederzeit neu aufbaubar.
-// v3 = Format des Index. Bei neuen Feldern hochzählen, dann entsteht er überall neu.
+// data/content-index-v4.json ist nur ein Zwischenspeicher und jederzeit neu aufbaubar.
+// v4 = Format des Index. Bei neuen Feldern hochzählen, dann entsteht er überall neu.
 function data_dir(string $sub = ''): string {
     $root = SITE.'/data';
     if (!is_dir($root)) { mkdir($root, 0770, true); file_put_contents("$root/.htaccess", "Require all denied\n"); }
@@ -88,9 +88,9 @@ function item_read(string $rel): ?array {
     $bloecke = bloecke_texte($bloecke, $adresse);
     // Unlesbares JSON (von Hand geändert) wird unverändert aufbewahrt statt verworfen
     $roh = [];
-    foreach (['bloecke', 'felder'] as $k) if (($f[$k] ?? '') !== '' && !is_array(json_decode($f[$k], true))) $roh[$k] = $f[$k];
+    foreach (['bloecke', 'felder', 'eigenschaften'] as $k) if (($f[$k] ?? '') !== '' && !is_array(json_decode($f[$k], true))) $roh[$k] = $f[$k];
     $item = [
-        'roh' => $roh, 'sonst' => array_diff_key($f, array_flip(['title', 'id', 'date', 'author', 'version', 'published', 'distribute', 'sort', 'menu', 'footer', 'template', 'parent', 'felder', 'bloecke', 'text'])),
+        'roh' => $roh, 'sonst' => array_diff_key($f, array_flip(['title', 'id', 'date', 'author', 'version', 'published', 'distribute', 'sort', 'menu', 'footer', 'template', 'parent', 'felder', 'eigenschaften', 'bloecke', 'text'])),
         'id' => $id, 'dir' => $rel, 'template' => $f['template'] ?? '', 'footer' => !empty($f['footer']), 'type' => $type, 'title' => $f['title'] ?? $name,
         'slug' => $type === 'article' ? ($m[1] ?? $name) : ($m[2] ?? $name),
         'date' => $f['date'] ?? date('Y-m-d H:i', filemtime(content_dir($rel))), 'status' => $draft ? 'draft' : 'online',
@@ -99,6 +99,7 @@ function item_read(string $rel): ?array {
         'menu' => $type === 'page' && (isset($m[2]) || ($draft && !empty($f['menu']))),
         'order' => (int)($type === 'page' && isset($m[2]) ? $m[1] : ($f['sort'] ?? 999)),
         'html' => $html, 'images' => $images, 'dateien' => dateien_lesen(content_dir($rel)), 'bloecke' => $bloecke, 'felder' => json_decode($f['felder'] ?? '', true) ?: [],
+        'eigenschaften' => json_decode($f['eigenschaften'] ?? '', true) ?: [],
     ];
     // Die Artikelübersicht liegt fest in content/artikel; Platz und Elternseite stehen daher in der Textdatei
     if ($item['template'] === 'artikel') {
@@ -117,10 +118,10 @@ function ensure_archive(): void {
     });
 }
 // Die Seite mit Vorlage "artikel" oder null
-function archive_page(): ?array { return current(array_filter(items(), fn($m) => ($m['template'] ?? '') === 'artikel')) ?: null; }
+function archive_page(): ?array { return current(array_filter(alle(), fn($m) => ($m['template'] ?? '') === 'artikel')) ?: null; }
 // Eintrag samt Text und Bildern zu einer Id
 function item_get(string $id): ?array {
-    $m = items()[$id] ?? null;
+    $m = alle()[$id] ?? null;
     return $m ? item_read($m['dir']) : null;
 }
 // Kurzfassung eines Eintrags für den Index
@@ -129,7 +130,9 @@ function item_meta(array $i): array {
     preg_match_all('~"media/([a-z0-9-]+)/([^"/]+)"~i', $i['html'] ?? '', $m, PREG_SET_ORDER);
     $fremd = [];
     foreach ($m as $t) if ($t[1] !== $i['id']) $fremd[] = $t[1].'/'.rawurldecode(html_entity_decode($t[2]));
-    return ($fremd ? ['fremd' => $fremd] : []) + array_intersect_key($i, array_flip(['id', 'dir', 'type', 'title', 'slug', 'date', 'status', 'author', 'parent', 'order', 'menu', 'footer', 'template']))
+    $eigen = empty($i['eigenschaften']) ? [] : ['eigenschaften' => $i['eigenschaften']];
+    if (isset($i['roh']['eigenschaften'])) $eigen['defekt'] = true;
+    return ($fremd ? ['fremd' => $fremd] : []) + $eigen + array_intersect_key($i, array_flip(['id', 'dir', 'type', 'title', 'slug', 'date', 'status', 'author', 'parent', 'order', 'menu', 'footer', 'template']))
         + ['cover' => $i['images'][0]['file'] ?? '', 'teaser' => mb_substr(trim(html_entity_decode(strip_tags(preg_replace('~</(?:p|h[1-6]|li|td|th|blockquote)>|<br\b[^>]*>~', ' $0', $i['html'] ?? '')))), 0, 200)];
 }
 // Liest einen Ordnerbaum in den Index ein
@@ -141,12 +144,14 @@ function index_scan(string $rel, array &$all): void {
 }
 // Index speichern und die Suche als veraltet markieren
 function index_save(array $all): void {
-    json_write(data_dir().'/content-index-v3.json', $all); $GLOBALS['index'] = $all;
+    json_write(data_dir().'/content-index-v4.json', $all); $GLOBALS['index'] = $all;
+    unset($GLOBALS['urteile']);
+    @unlink(data_dir().'/content-index-v3.json');   // sonst läse ein zurückgespielter alter Kern einen veralteten Stand
     @unlink(data_dir().'/suche.stand');   // Modul Suche gleicht beim nächsten Aufruf ab
 }
 // Öffentlich sichtbar: selbst online und alle übergeordneten Seiten auch
 function visible(array $meta): bool {
-    $all = items();
+    $all = alle();
     for ($n = 0; $meta && $meta['status'] === 'online' && $n < 20; $n++) {
         if (($meta['parent'] ?? '') === '') return true;
         $meta = $all[$meta['parent']] ?? null;
@@ -155,10 +160,15 @@ function visible(array $meta): bool {
 }
 // Index vollständig aus content/ neu aufbauen
 function index_rebuild(): array { $all = []; index_scan('', $all); index_save($all); return $all; }
-// Alle Einträge aus dem Index, neueste zuerst
+// Die Einträge, die die angemeldete Person sehen darf, neueste zuerst. Für Vorlagen und Ausgaben.
 function items(?string $type = null): array {
+    $all = alle($type);
+    return haken('darf') ? array_filter($all, 'lesbar') : $all;
+}
+// Alle Einträge aus dem Index ohne Rücksicht auf Rechte, neueste zuerst. Zum Schreiben und Prüfen, nie zum Anzeigen.
+function alle(?string $type = null): array {
     if (!isset($GLOBALS['index'])) {
-        $f = data_dir().'/content-index-v3.json';
+        $f = data_dir().'/content-index-v4.json';
         $GLOBALS['index'] = is_file($f) ? json_read($f) : index_rebuild();
     }
     $all = $GLOBALS['index'];
@@ -174,7 +184,7 @@ function item_path(array $i): string {
         return $draft ? "artikel/_drafts/{$i['slug']}"
             : 'artikel/'.substr($i['date'], 0, 4).'/'.str_replace('-', '', substr($i['date'], 0, 10))."_{$i['slug']}";
     }
-    $base = ($i['parent'] ?? '') !== '' ? (items()[$i['parent']]['dir'] ?? '') : '';
+    $base = ($i['parent'] ?? '') !== '' ? (alle()[$i['parent']]['dir'] ?? '') : '';
     $name = !$draft && !empty($i['menu']) ? max(1, (int)$i['order'])."_{$i['slug']}" : $i['slug'];
     return ltrim($base.($draft ? '/_drafts' : '')."/$name", '/');
 }
@@ -182,13 +192,13 @@ function item_path(array $i): string {
 function item_put(array $i): void {
     try { item_schreiben($i); }
     catch (Throwable $e) {   // der Ordner kann schon verschoben sein: Index beim nächsten Aufruf neu aufbauen
-        @unlink(data_dir().'/content-index-v3.json'); unset($GLOBALS['index']);
+        @unlink(data_dir().'/content-index-v4.json'); unset($GLOBALS['index'], $GLOBALS['urteile']);
         throw $e;
     }
 }
 // Die eigentliche Arbeit von item_put
 function item_schreiben(array $i): void {
-    $all = items();
+    $all = alle();
     $old = $all[$i['id']]['dir'] ?? null;
     $new = item_path($i);
     if (($i['template'] ?? '') === 'artikel') {
@@ -213,6 +223,7 @@ function item_schreiben(array $i): void {
         'footer' => !empty($i['footer']) ? '1' : '', 'template' => $i['template'] ?? '',
         'parent' => ($i['template'] ?? '') === 'artikel' ? $i['parent'] : '']);
     if (!empty($i['felder'])) $f['felder'] = json_encode($i['felder'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
+    if (!empty($i['eigenschaften'])) $f['eigenschaften'] = json_encode($i['eigenschaften'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
     $kurz = fn($h) => str_replace("\"media/{$i['id']}/", '"', $h);
     if (!empty($i['bloecke'])) $f['bloecke'] = json_encode(bloecke_texte($i['bloecke'], $kurz),
         JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
@@ -236,7 +247,7 @@ function item_schreiben(array $i): void {
 // Eintrag in den Papierkorb content/_trash verschieben
 function item_delete(string $id): void {
     // In den Papierkorb, nicht löschen
-    $dir = items()[$id]['dir'];
+    $dir = alle()[$id]['dir'];
     if (!is_dir(content_dir('_trash'))) mkdir(content_dir('_trash'), 0775);
     rename(content_dir($dir), content_dir('_trash/'.time().'-'.basename($dir)));
     index_rebuild();
@@ -251,21 +262,25 @@ function unique_slug(string $title, array $item): string {
     $base = $slug = slugify($title); $n = 2;
     $same = fn($m) => $m['id'] !== $item['id'] && $m['type'] === $item['type']
         && ($item['type'] === 'article' || ($m['parent'] ?? '') === ($item['parent'] ?? ''));
-    $used = array_column(array_filter(items(), $same), 'slug');
+    $used = array_column(array_filter(alle(), $same), 'slug');
     if ($item['type'] === 'page' && ($item['parent'] ?? '') === '') array_push($used, 'admin', 'artikel', 'media', 'theme', 'data', 'core', 'modules', 'suche', 'logo', 'einladung', 'anmeldung');
     while (in_array($slug, $used, true)) $slug = $base.'-'.$n++;
     return $slug;
 }
 // Kinder einer Seite ('' = oberste Ebene) in Menüreihenfolge
-function children(string $parent): array {
-    $c = array_filter(items('page'), fn($m) => ($m['parent'] ?? '') === $parent);
+function children(string $parent): array { return in_menue_folge(items('page'), $parent); }
+// Ebenso, auch die nicht lesbaren. Zum Schreiben und Prüfen.
+function kinder_alle(string $parent): array { return in_menue_folge(alle('page'), $parent); }
+// Die Seiten unter $parent in Menüreihenfolge
+function in_menue_folge(array $pages, string $parent): array {
+    $c = array_filter($pages, fn($m) => ($m['parent'] ?? '') === $parent);
     uasort($c, fn($a, $b) => [$a['order'] ?? 999, $a['title']] <=> [$b['order'] ?? 999, $b['title']]);
     return $c;
 }
 // Adresse einer Seite aus den Kurznamen ihrer Elternseiten
 function page_path(array $m): string {
     if (($m['template'] ?? '') === 'artikel') return 'artikel';
-    $all = items('page'); $parts = []; $seen = [];
+    $all = alle('page'); $parts = []; $seen = [];
     while ($m && !isset($seen[$m['id']])) { $seen[$m['id']] = true; array_unshift($parts, $m['slug']); $m = $all[$m['parent'] ?? ''] ?? null; }
     return implode('/', $parts);
 }

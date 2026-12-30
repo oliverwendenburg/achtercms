@@ -11,16 +11,17 @@ sequenceDiagram
     participant S as store.php
     participant T as template.php
     B->>A: GET /verein/vorstand/
+    A->>A: zugang_pruefen(path), Module dürfen abweisen
     A->>F: frontend_route(path)
     F->>M: run_modules(path)
     Note over M: statistik merkt den Aufruf vor
     M-->>F: nicht zuständig
-    F->>S: items() und visible()
-    alt gefunden und sichtbar
+    F->>S: items() (nur Lesbares) und visible()
+    alt gefunden, lesbar und sichtbar
         S-->>F: Eintrag
         F->>T: view(Vorlage, Daten)
         T-->>B: 200 mit Content-Security-Policy
-    else unbekannt oder Entwurf
+    else unbekannt, gesperrt oder Entwurf
         F->>T: view(fehler)
         T-->>B: 404
     end
@@ -137,10 +138,11 @@ sequenceDiagram
     participant S as store.php
     R->>J: Seite ziehen und ablegen
     J->>Z: POST admin/tree (id, Ziel, Position)
-    Z->>Z: Recht prüfen, nicht unter sich selbst
+    Z->>Z: nicht unter sich selbst, darf() für Seite und Ziel
     loop jede Seite der Zielebene
         Z->>S: item_put() mit neuer Reihenfolge
     end
+    Z->>Z: melden() an die Module
     Z-->>J: ok
     J-->>R: Baum neu geladen
 ```
@@ -159,7 +161,7 @@ sequenceDiagram
         M->>I: Index schreiben
     end
     M->>I: Zeilen mit allen Wörtern
-    M->>M: nur Sichtbares bewerten und sortieren
+    M->>M: nur Sichtbares und Lesbares bewerten und sortieren
     M->>C: Ausschnitte lesen
     M-->>B: Treffer mit Hervorhebung
 ```
@@ -197,6 +199,20 @@ sequenceDiagram
         S->>S: Index neu aufbauen
         Z-->>R: Artikelliste
     end
+```
+
+## Recht an einem Eintrag prüfen
+
+```mermaid
+flowchart TD
+    Q[darf: Person, Frage, Eintrag] --> H{Modul mit darf?}
+    H -->|nein| K[Regel des Kerns]
+    H -->|ja| L{Ändern oder Anlegen?}
+    L -->|ja| V[Eintrag bzw. Elternseite muss lesbar sein] --> U
+    L -->|nein, Lesen| E[Eintrag und alle übergeordneten Seiten] --> U
+    U{Antworten der Module} -->|eines lehnt ab| N[nein]
+    U -->|eines erlaubt| J[ja]
+    U -->|keines| K
 ```
 
 ## Update einer Website

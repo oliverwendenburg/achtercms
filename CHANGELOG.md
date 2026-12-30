@@ -1,6 +1,9 @@
 # Änderungen
 
 ## Unveröffentlicht
+- Module können über `andocken.php` Anmeldung, Rechte je Seite, Seitentypen, eigene Angaben im Editor und Skripte beitragen (siehe `docs/entwicklung/architektur.md`). Ohne solche Module bleibt alles wie bisher
+- Ein in `config.php` eingetragenes, aber fehlendes Modul führt zu einer Fehlermeldung statt zu einer Website ohne seine Funktionen
+- Der Index wird beim ersten Aufruf nach dem Update neu aufgebaut
 - Editor: Jeder Block ist eine eigene Karte, die Werkzeuge stehen am aktiven Block, Seltenes unter „Mehr“
 - Layout: Blöcke nebeneinander (1/4 bis 3/4) und Abschnitte, die selbst Blöcke enthalten
 - Neben schmaleren Blöcken steht ein „＋“ für den freien Bereich, der neue Block bekommt gleich die passende Breite; die volle Breite heißt 1/1

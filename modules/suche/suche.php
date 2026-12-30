@@ -31,7 +31,7 @@ function suche_datei(array $m): string { return content_dir($m['dir']).'/'.($m['
 
 // Was Besucher sehen dürfen: online, bei Seiten auch alle übergeordneten
 function suche_sichtbar(): array {
-    $all = items(); $out = [];
+    $all = alle(); $out = [];
     foreach ($all as $id => $m) {
         $x = $m; $n = 0;
         while ($x && $x['status'] === 'online' && ($x['parent'] ?? '') !== '' && $n++ < 20) $x = $all[$x['parent']] ?? null;
@@ -137,7 +137,8 @@ function suche(string $q, int $seite = 1, int $je = 10): array {
     $r = ['q' => $q, 'gueltig' => (bool)$woerter, 'gesamt' => 0, 'seite' => 1, 'seiten' => 1, 'treffer' => []];
     if (!$woerter) return $r;
     $datei = suche_index();
-    $sichtbar = suche_sichtbar();   // zweite Sicherung: nie etwas zeigen, das inzwischen offline ist
+    // zweite Sicherung: nie etwas zeigen, das inzwischen offline ist. Der Index gilt für alle, gefiltert wird je Person.
+    $sichtbar = array_filter(suche_sichtbar(), 'lesbar');
     $funde = [];
     $h = fopen($datei, 'r');
     $nadeln = array_map('suche_nadel', $woerter);

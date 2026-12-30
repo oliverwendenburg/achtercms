@@ -12,7 +12,7 @@ function module_dir(string $name): string {
 // Fragt die Module der Reihe nach, ob sie die Adresse bedienen
 function run_modules(string $path): bool {
     global $config;
-    foreach ($config['modules'] ?? [] as $name) if ((require module_dir($name)."/module.php")($path)) return true;
+    foreach ($config['modules'] ?? [] as $name) if (is_file($f = module_dir($name).'/module.php') && (require $f)($path)) return true;
     return false;
 }
 // Sichtbaren Eintrag zur Adresse ausgeben, sonst 404
@@ -82,7 +82,7 @@ function figure(array $item, array $image, int $size = 900, string $class = ''):
 function trail(?array $item): array {
     if (!$item) return [];
     $all = items('page'); $out = [$item]; $seen = [];
-    $up = $item['type'] === 'article' ? archive_page() : ($all[$item['parent'] ?? ''] ?? null);
+    $up = $all[$item['type'] === 'article' ? (archive_page()['id'] ?? '') : ($item['parent'] ?? '')] ?? null;
     while ($up && !isset($seen[$up['id']])) { $seen[$up['id']] = true; array_unshift($out, $up); $up = $all[$up['parent'] ?? ''] ?? null; }
     return $out;
 }

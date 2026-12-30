@@ -27,13 +27,17 @@ function siegel(array $u): string { return hash('sha256', SITE.$u['hash']); }
 function session_login(string $name): void {
     session_regenerate_id(true);
     $_SESSION = ['user' => $name, 'siegel' => siegel(users()[$name]), 'csrf' => bin2hex(random_bytes(16))];
+    unset($GLOBALS['wer'], $GLOBALS['urteile']);
 }
-// Angemeldetes Konto oder null
+// Angemeldetes Konto oder null: ein lokales, sonst eines, das ein Modul bestätigt
 function user(): ?array {
     session_boot();
     $name = $_SESSION['user'] ?? '';
     $u = users()[$name] ?? null;
-    return $u && hash_equals(siegel($u), $_SESSION['siegel'] ?? '') ? $u + ['name' => $name] : null;
+    if ($u && hash_equals(siegel($u), $_SESSION['siegel'] ?? '')) return $u + ['name' => $name];
+    $k = modul_konto();
+    if ($k) $_SESSION['csrf'] ??= bin2hex(random_bytes(16));
+    return $k;
 }
 // Bricht mit 403 ab, wenn der CSRF-Schlüssel fehlt oder falsch ist
 function csrf_check(): void {
@@ -66,9 +70,4 @@ function login(string $name, string $pass): string {
     });
 }
 // Darf das Konto diesen Eintrag bearbeiten?
-function can_edit(array $u, array $item): bool {
-    if ($u['role'] === 'admin') return true;
-    $r = roles()[$u['role']] ?? ['edit' => 'own', 'pages' => false];
-    if ($item['type'] === 'page') return (bool)$r['pages'];
-    return $r['edit'] === 'all' || ($item['author'] ?? '') === $u['name'];
-}
+function can_edit(array $u, array $item): bool { return darf($u, 'bearbeiten', $item); }

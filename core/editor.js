@@ -7,6 +7,17 @@ function editor() {
     window.editorDirty = () => dirty; window.editorClean = () => { dirty = false; };
     const src = f => `${BASE}media/${item.id}/_400/${encodeURIComponent(f)}`;
 
+    // Angaben der Module: je Bereich alle benannten Felder, Namen mit [] als Liste
+    const eigenschaften = () => Object.fromEntries([...form.querySelectorAll('[data-eigenschaften]')].map(bereich => {
+        const werte = {};
+        bereich.querySelectorAll('[name]').forEach(n => {
+            if (n.disabled || ((n.type === 'checkbox' || n.type === 'radio') && !n.checked)) return;
+            const liste = n.name.endsWith('[]'), name = liste ? n.name.slice(0, -2) : n.name;
+            const w = n.multiple ? [...n.selectedOptions].map(o => o.value) : n.value;
+            if (liste) (werte[name] ||= []).push(...[w].flat()); else werte[name] = w;
+        });
+        return [bereich.dataset.eigenschaften, werte];
+    }));
     const reset = document.getElementById('zurueck');
     const changed = () => { dirty = true; aenderungen++; reset.disabled = false; msg.textContent = 'Nicht gespeichert'; msg.classList.remove('fehler'); };
     // Zurück zum Stand auf dem Server
@@ -36,7 +47,7 @@ function editor() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ version: item.version, status, title: form.elements.title.value, date: form.elements.date?.value,
                     parent: form.elements.parent?.value, area: form.elements.area?.value,
-                    template: form.elements.template?.value, felder: item.felder,
+                    template: form.elements.template?.value, felder: item.felder, eigenschaften: eigenschaften(),
                     bloecke: sammeln(holder), images: item.images, dateien: item.dateien, loeschen: ablage.loeschen }),
             });
             item.version = r.version; ablage.loeschen.splice(0, weg);

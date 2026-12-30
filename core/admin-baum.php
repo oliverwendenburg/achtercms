@@ -21,24 +21,25 @@ function admin_node(array $m, string $active, int $depth): string {
     $sub = '';
     if ($depth < 8) foreach (children($m['id']) as $c) $sub .= admin_node($c, $active, $depth + 1);
     $current = $active === $m['id'] || ($list && $active === 'artikel');
-    return '<li data-id="'.e($m['id']).'"><div class="zeile"><span class="griff" title="Ziehen zum Verschieben">⠿</span>'
-        .'<a'.($current ? ' aria-current="page"' : '').' href="'.$base.($list ? 'admin/' : 'admin/edit/'.e($m['id'])).'">'.e($m['title'] ?: 'Ohne Titel').'</a>'
+    $u = wer();
+    $titel = e($m['title'] ?: 'Ohne Titel');
+    return '<li data-id="'.e($m['id']).'"><div class="zeile">'.(darf($u, 'verschieben', $m) ? '<span class="griff" title="Ziehen zum Verschieben">⠿</span>' : '')
+        .(can_edit($u, $m) ? '<a'.($current ? ' aria-current="page"' : '').' href="'.$base.($list ? 'admin/' : 'admin/edit/'.e($m['id'])).'">'.$titel.'</a>' : '<span class="leise">'.$titel.'</span>')
         .($list ? '<em class="marker typ">Artikel</em>' : ($m['status'] !== 'online' ? '<em class="marker">Entwurf</em>' : ($depth && empty($m['menu']) ? '<em class="marker aus">versteckt</em>' : '')))
-        .($list ? '' : '<form method="post" action="'.$base.'admin/neu-seite">'.csrf_field().'<button name="parent" value="'.e($m['id']).'" title="Unterseite anlegen">＋</button></form>')
+        .($list || !darf($u, 'anlegen', ['type' => 'page', 'parent' => $m['id']]) ? '' : '<form method="post" action="'.$base.'admin/neu-seite">'.csrf_field().'<button name="parent" value="'.e($m['id']).'" title="Unterseite anlegen">＋</button></form>')
         .'</div>'.($sub ? "<ul>$sub</ul>" : '').'</li>';
 }
 // Neue Seite, optional unter einer Elternseite
 function admin_new_page(array $u): never {
-    may_pages($u);
     $parent = (string)($_POST['parent'] ?? '');
     if (!isset(items('page')[$parent]) || $parent === (archive_page()['id'] ?? '')) $parent = '';
-    new_item($u, 'page', ['parent' => $parent, 'order' => max([0, ...array_column(children($parent), 'order')]) + 1, 'menu' => true]);
+    nur_wenn(darf($u, 'anlegen', ['type' => 'page', 'parent' => $parent]));
+    new_item($u, 'page', ['parent' => $parent, 'order' => max([0, ...array_column(kinder_alle($parent), 'order')]) + 1, 'menu' => true]);
 }
 // Verschieben im Baum: vor, nach oder in eine andere Seite, oder in einen Bereich
 function admin_move(array $u): never {
-    may_pages($u);
     $in = json_decode(file_get_contents('php://input'), true) ?: [];
-    locked(function () use ($in) {
+    locked(function () use ($u, $in) {
         $all = items('page');
         $id = (string)($in['id'] ?? ''); $to = (string)($in['target'] ?? ''); $pos = (string)($in['pos'] ?? ''); $area = (string)($in['area'] ?? '');
         if (!isset($all[$id])) json_out(['error' => 'Ungültig'], 400);
@@ -51,7 +52,9 @@ function admin_move(array $u): never {
         }
         for ($x = $parent, $n = 0; $x !== '' && $n < 50; $x = $all[$x]['parent'] ?? '', $n++)
             if ($x === $id) json_out(['error' => 'Eine Seite kann nicht unter sich selbst liegen.'], 400);
-        $ids = array_values(array_diff(array_keys(children($parent)), [$id]));
+        nur_wenn(darf($u, 'verschieben', $all[$id]) && ($parent === ($all[$id]['parent'] ?? '') || darf($u, 'anlegen', ['type' => 'page', 'parent' => $parent])));
+        $bisher = item_get($id); $vorher = adressen($id);
+        $ids = array_values(array_diff(array_keys(kinder_alle($parent)), [$id]));
         $at = $to === '' || $pos === 'inside' ? count($ids) : array_search($to, $ids, true) + ($pos === 'after' ? 1 : 0);
         array_splice($ids, $at, 0, [$id]);
         foreach ($ids as $order => $pid) {
@@ -67,6 +70,7 @@ function admin_move(array $u): never {
             $page['order'] = $order + 1;
             item_put($page);
         }
+        melden('verschoben', $id, $bisher, item_get($id), $vorher);
         json_out(['ok' => true]);
     });
     exit;
