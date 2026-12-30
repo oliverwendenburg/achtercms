@@ -153,7 +153,7 @@ function text_html(array $item, string $quelle): string {
 function body_html(array $item): string {
     if (!empty($item['bloecke'])) return bloecke_html($item);
     $html = text_html($item, $item['html']);
-    if (!empty($item['distribute'])) {   // wie bisher: Bild 2, 3, … vor Absatz 2, 3, …
+    if (!empty($item['distribute']) && funktion_an('seitengalerie')) {   // wie bisher: Bild 2, 3, … vor Absatz 2, 3, …
         $n = 0; $total = substr_count($html, '<p>');
         $html = preg_replace_callback('~<p>~', function () use (&$n, $total, $item) {
             $i = $n++; $img = $item['images'][$i] ?? null;

@@ -85,7 +85,7 @@ function template(string $rel, array $data): Html {
 function snippet(string $name, array $data = []): Html {
     $data += $GLOBALS['view'] ?? [];
     // Bei Seiten mit Blöcken bestimmen die Blöcke, wo welche Bilder stehen; die Galerie der Vorlage entfällt
-    if ($name === 'galerie' && !empty($data['page']['bloecke']) && empty($data['imblock'])) return html('');
+    if ($name === 'galerie' && (!funktion_an('seitengalerie') || (!empty($data['page']['bloecke']) && empty($data['imblock'])))) return html('');
     return template("snippets/$name", $data);
 }
 /* In einer Vorlage: <?php layout('breit') ?> wählt theme/layouts/breit.php statt standard.php */

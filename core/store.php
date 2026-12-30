@@ -151,6 +151,7 @@ function index_save(array $all): void {
 }
 // Öffentlich sichtbar: selbst online und alle übergeordneten Seiten auch
 function visible(array $meta): bool {
+    if (abgeschaltet($meta)) return false;
     $all = alle();
     for ($n = 0; $meta && $meta['status'] === 'online' && $n < 20; $n++) {
         if (($meta['parent'] ?? '') === '') return true;
@@ -163,8 +164,17 @@ function index_rebuild(): array { $all = []; index_scan('', $all); index_save($a
 // Die Einträge, die die angemeldete Person sehen darf, neueste zuerst. Für Vorlagen und Ausgaben.
 function items(?string $type = null): array {
     $all = alle($type);
+    if (!artikel_an()) $all = array_filter($all, fn($m) => !abgeschaltet($m));
     return haken('darf') ? array_filter($all, 'lesbar') : $all;
 }
+// Abschaltbare Funktionen ("artikel", "seitengalerie"): unter Einstellungen, sonst gilt der Wert in config.php
+function funktion_an(string $name): bool {
+    global $config;
+    return (bool)(json_read(data_dir().'/einstellungen.json')[$name] ?? $config[$name] ?? true);
+}
+function artikel_an(): bool { return funktion_an('artikel'); }
+// Gehört der Eintrag zu den abgeschalteten Artikeln? Er bleibt gespeichert, wird aber nirgends gezeigt.
+function abgeschaltet(array $meta): bool { return (($meta['type'] ?? '') === 'article' || ($meta['template'] ?? '') === 'artikel') && !artikel_an(); }
 // Alle Einträge aus dem Index ohne Rücksicht auf Rechte, neueste zuerst. Zum Schreiben und Prüfen, nie zum Anzeigen.
 function alle(?string $type = null): array {
     if (!isset($GLOBALS['index'])) {

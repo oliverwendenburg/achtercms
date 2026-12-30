@@ -37,9 +37,27 @@ function admin_settings(array $u, bool $post): never {
     global $base;
     $error = '';
     if ($post) {
+        if (isset($_POST['funktionen'])) {
+            $datei = data_dir().'/einstellungen.json';
+            json_write($datei, ['artikel' => !empty($_POST['artikel']), 'seitengalerie' => !empty($_POST['seitengalerie'])] + json_read($datei));
+            redirect('admin/einstellungen');
+        }
+        if (isset($_POST['seitenleiste'])) {
+            $datei = data_dir().'/einstellungen.json';
+            $wahl = array_intersect_key(array_filter((array)$_POST['seitenleiste'], fn($m) => is_string($m) && isset(KLAPP_MODI[$m])), KLAPPEN);
+            json_write($datei, ['seitenleiste' => $wahl] + json_read($datei));
+            redirect('admin/einstellungen');
+        }
         if (isset($_POST['entfernen'])) { if ($f = logo_file()) unlink($f); }
         else $error = logo_save($_FILES['logo'] ?? []);
         if ($error === '') redirect('admin/einstellungen');
+    }
+    $klappen = '';
+    foreach (KLAPPEN as $key => $titel) {
+        $modi = isset(AREAS[$key]) ? KLAPP_MODI : array_diff_key(KLAPP_MODI, ['bearbeiten' => 1]);
+        $klappen .= '<label>'.$titel.'<select name="seitenleiste['.$key.']">';
+        foreach ($modi as $m => $text) $klappen .= '<option value="'.$m.'"'.(klappe_modus($key) === $m ? ' selected' : '').'>'.$text.'</option>';
+        $klappen .= '</select></label>';
     }
     admin_page('Einstellungen', liste_kopf('Einstellungen', '')
         .($error ? '<p class="hinweis fehler">'.e($error).'</p>' : '')
@@ -47,7 +65,16 @@ function admin_settings(array $u, bool $post): never {
         .'<p class="leise">Erscheint auf der Anmeldeseite. SVG, PNG, JPG, GIF oder WebP, höchstens 1 MB.</p>'
         .'<img class="logo-probe" src="'.e(logo_url()).'" alt="Aktuelles Logo">'
         .'<label>Neue Datei<input type="file" name="logo" accept=".svg,.png,.jpg,.jpeg,.gif,.webp"></label>'
-        .'<div class="knoepfe"><button class="haupt">Speichern</button>'.(logo_file() ? '<button name="entfernen" value="1">Logo entfernen</button>' : '').'</div></form>', $u, 'einstellungen');
+        .'<div class="knoepfe"><button class="haupt">Speichern</button>'.(logo_file() ? '<button name="entfernen" value="1">Logo entfernen</button>' : '').'</div></form>'
+        .'<form class="karte konto" method="post" action="'.$base.'admin/einstellungen">'.csrf_field().'<h2>Funktionen</h2>'
+        .'<label class="haken"><input type="checkbox" name="artikel"'.(artikel_an() ? ' checked' : '').'> Artikel verwenden</label>'
+        .'<p class="leise">Ohne Artikel zeigt das Backend statt der Artikelliste die Struktur aller Seiten. Vorhandene Artikel bleiben gespeichert, sind aber nicht mehr zu sehen.</p>'
+        .'<label class="haken"><input type="checkbox" name="seitengalerie"'.(funktion_an('seitengalerie') ? ' checked' : '').'> Seitengalerie verwenden</label>'
+        .'<p class="leise">Die Seitengalerie zeigt unter jeder Seite die Bilder, die sonst nirgends stehen. Ohne sie erscheinen nur Bilder, die im Text oder in einem Block eingesetzt sind.</p>'
+        .'<div class="knoepfe"><button class="haupt" name="funktionen" value="1">Speichern</button></div></form>'
+        .'<form class="karte konto" method="post" action="'.$base.'admin/einstellungen">'.csrf_field().'<h2>Seitenleiste</h2>'
+        .'<p class="leise">Wie die Bereiche beim Öffnen stehen. Ein Klick auf die Überschrift klappt sie auf oder zu.</p>'.$klappen
+        .'<div class="knoepfe"><button class="haupt">Speichern</button></div></form>', $u, 'einstellungen');
 }
 // Ersteinrichtung nur vom eigenen Rechner, sonst könnte sich jeder zum Admin machen.
 function admin_setup(bool $post): never {
@@ -75,8 +102,8 @@ function admin_users(array $u, bool $post): never {
     $all = users(); $msg = ''; $error = '';
     $open = (string)($_GET['konto'] ?? '');   // Name eines Kontos oder "+" für ein neues
     if ($post) {
-        if (isset($_POST['edit'])) {
-            json_write(data_dir().'/roles.json', ['redakteur' => ['edit' => $_POST['edit'] === 'own' ? 'own' : 'all', 'pages' => !empty($_POST['pages'])]]);
+        if (isset($_POST['rechte'])) {
+            json_write(data_dir().'/roles.json', ['redakteur' => ['edit' => ($_POST['edit'] ?? '') === 'own' ? 'own' : 'all', 'pages' => !empty($_POST['pages'])]]);
             $msg = 'Rechte gespeichert.';
         } elseif (isset($_POST['remove'])) {
             $n = (string)$_POST['remove'];
@@ -98,7 +125,7 @@ function admin_users(array $u, bool $post): never {
         }
     }
     $r = roles()['redakteur'];
-    $rights = 'Artikel: '.($r['edit'] === 'own' ? 'nur eigene' : 'alle').' · Seiten: '.($r['pages'] ? 'ja' : 'nein');
+    $rights = (artikel_an() ? 'Artikel: '.($r['edit'] === 'own' ? 'nur eigene' : 'alle').' · ' : '').'Seiten: '.($r['pages'] ? 'ja' : 'nein');
     uksort($all, 'strnatcasecmp');
     $rows = [];
     foreach ($all as $n => $x) {
@@ -127,8 +154,9 @@ function admin_users(array $u, bool $post): never {
     admin_page('Benutzer', liste_kopf('Benutzer', count($all).' '.(count($all) === 1 ? 'Konto' : 'Konten'), '<a class="knopf haupt" href="'.$base.'admin/benutzer?konto=%2B">＋ Neues Konto</a>')
         .($msg ? '<p class="hinweis">'.e($msg).'</p>' : '').($error ? '<p class="hinweis fehler">'.e($error).'</p>' : '').$form
         .liste(['kuerzel' => ['', 'kuerzel neben'], 'name' => ['E-Mail', ''], 'rolle' => ['Rolle', ''], 'darf' => ['Darf', 'leise neben'], 'tun' => ['', 'tun']], $rows)
-        .'<div class="zweier"><form class="karte" method="post" action="'.$base.'admin/benutzer">'.csrf_field().'<h2>Rechte der Redakteure</h2><label>Artikel bearbeiten<select name="edit">'
-        .'<option value="all">alle</option><option value="own"'.($r['edit'] === 'own' ? ' selected' : '').'>nur eigene</option></select></label>'
-        .'<label class="haken"><input type="checkbox" name="pages"'.($r['pages'] ? ' checked' : '').'> Seiten anlegen und ändern</label><button class="haupt">Rechte speichern</button></form>'
+        .'<div class="zweier"><form class="karte" method="post" action="'.$base.'admin/benutzer">'.csrf_field().'<h2>Rechte der Redakteure</h2>'
+        .(artikel_an() ? '<label>Artikel bearbeiten<select name="edit"><option value="all">alle</option><option value="own"'.($r['edit'] === 'own' ? ' selected' : '').'>nur eigene</option></select></label>'
+            : '<input type="hidden" name="edit" value="'.e($r['edit']).'">')
+        .'<label class="haken"><input type="checkbox" name="pages"'.($r['pages'] ? ' checked' : '').'> Seiten anlegen und ändern</label><button class="haupt" name="rechte" value="1">Rechte speichern</button></form>'
         .'<form class="karte" method="post" action="'.$base.'admin/index">'.csrf_field().'<h2>Inhaltsordner</h2><p class="leise">Nötig, wenn Ordner in content/ von Hand geändert wurden.</p><button>Index neu aufbauen</button></form></div>', $u, 'benutzer');
 }

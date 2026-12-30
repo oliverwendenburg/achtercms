@@ -13,6 +13,7 @@ require __DIR__.'/fassungen.php';
 require __DIR__.'/liste.php';
 require __DIR__.'/admin.php';
 require __DIR__.'/admin-baum.php';
+require __DIR__.'/admin-struktur.php';
 require __DIR__.'/admin-editor.php';
 require __DIR__.'/admin-konten.php';
 require __DIR__.'/template.php';
@@ -55,6 +56,6 @@ if (isset(modul_dateien()[$path])) {
 }
 zugang_pruefen($path);
 if (str_starts_with($path, 'media/')) media_serve($path);
-if (in_array('archiv', $config['modules'] ?? [], true)) ensure_archive();
+if (in_array('archiv', $config['modules'] ?? [], true) && artikel_an()) ensure_archive();
 if ($path === 'admin' || str_starts_with($path, 'admin/')) admin_route(substr($path, 6));
 else frontend_route($path);

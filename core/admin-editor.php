@@ -67,7 +67,7 @@ function admin_edit(array $u, array $i): never {
     };
     $bloecke = bloecke_texte(bloecke($i), $zeigen);
     $arten = [];
-    foreach ($typ['bloecke'] as $k => $a) $arten[$k] = $a + ['symbol' => icon(BLOCKSYMBOLE[$k] ?? 'block')];
+    foreach ($typ['bloecke'] as $k => $a) if ($k !== 'seitengalerie' || funktion_an('seitengalerie')) $arten[$k] = $a + ['symbol' => icon(BLOCKSYMBOLE[$k] ?? 'block')];
     $data = ['id' => $i['id'], 'version' => $i['version'], 'images' => $i['images'], 'dateien' => $i['dateien'], 'limit' => upload_limit(), 'maximal' => upload_max(),
         'arten' => $arten, 'symbole' => ['griff' => icon('griff'), 'mehr' => icon('mehr')],
         'breiten' => BREITEN, 'tiefe' => BLOCKTIEFE, 'bloecke' => $bloecke, 'schema' => (object)$typ['felder'], 'felder' => (object)$i['felder']];
@@ -87,7 +87,7 @@ function admin_edit(array $u, array $i): never {
             .(darf($u, 'verschieben', item_meta($i)) ? '<label>Übergeordnete Seite<select name="parent"><option value="">(oberste Ebene)</option>'.page_options($i['id'], $i['parent'] ?? '').'</select></label>'
                 .'<label>Verlinkt in<select name="area">'.$opts.'</select></label>' : '')
             .($on ? '<p class="leise">Adresse: <a target="_blank" href="'.e(item_url(item_meta($i))).'">'.e(item_url(item_meta($i))).'</a></p>' : '')
-            .($list ? '<a class="knopf breit" href="'.$base.'admin/">Artikel verwalten</a>' : '');
+            .($list ? '<a class="knopf breit" href="'.$base.artikel_liste_url().'">Artikel verwalten</a>' : '');
     } else $props = '<label>Datum<input type="datetime-local" name="date" value="'.e(str_replace(' ', 'T', $i['date'])).'" required></label>';
     admin_page($i['title'] ?: ($page ? 'Neue Seite' : 'Neuer Artikel'),
         '<form id="editor" data-item="'.e(json_encode($data)).'">'
@@ -160,7 +160,7 @@ function eintrag_uebernehmen(array $i, array $in, array $u): array|string {
     if (is_string($bloecke)) return $bloecke;
     $i['html'] = implode("\n", array_filter(array_column(bloecke_flach($bloecke), 'html')));
     $galerie = array_values(array_filter($bloecke, fn($b) => $b['typ'] === 'seitengalerie'));
-    $i['distribute'] = ($galerie[0]['verteilen'] ?? '') === '1';
+    if (funktion_an('seitengalerie')) $i['distribute'] = ($galerie[0]['verteilen'] ?? '') === '1';
     // Ein leerer Text mit Seitengalerie ist der Normalfall und braucht keine Blöcke
     if (array_column($bloecke, 'typ') === ['seitengalerie']) array_unshift($bloecke, ['typ' => 'text', 'html' => '']);
     $i['bloecke'] = bloecke_noetig($bloecke) ? $bloecke : [];

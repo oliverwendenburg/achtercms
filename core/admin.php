@@ -17,7 +17,12 @@ function admin_module_links(array $u, string $active): string {
     global $base;
     $out = '';
     foreach (admin_modules($u) as $name => $m) $out .= '<a class="eintrag"'.($active === $name ? ' aria-current="page"' : '').' href="'.$base.'admin/'.$name.'">'.e($m['titel']).'</a>';
-    return $out === '' ? '' : '<h3>Module</h3>'.$out;
+    return $out === '' ? '' : admin_gruppe('module', $out);
+}
+// Klappbare Gruppe der Seitenleiste; mit der gerade gezeigten Seite darin steht sie immer offen
+function admin_gruppe(string $key, string $links): string {
+    $zu = klappe_modus($key) !== 'offen' && !str_contains($links, 'aria-current');
+    return '<div class="klappgruppe'.($zu ? ' zu' : '').'"><h3>'.klappe_knopf($key, KLAPPEN[$key], !$zu).'</h3>'.$links.'</div>';
 }
 // Adresse einer Backend-Datei (BACKEND_DATEIEN in app.php). Die Änderungszeit verhindert veraltete Fassungen im Browser.
 function backend_datei(string $name): string { global $base; return $base.$name.'?v='.filemtime(__DIR__."/$name"); }
@@ -36,12 +41,14 @@ function admin_page(string $title, string $body, ?array $u = null, string $activ
         .'<nav><a href="'.$base.'" target="_blank">Website ↗</a><span class="wer">'.e($u['anzeige'] ?? $u['name']).'</span>'
         .'<form method="post" action="'.$base.'admin/logout">'.csrf_field().'<button class="link">Abmelden</button></form></nav></header>'
         .'<div class="rahmen"><aside class="seitenleiste">'
-        .(darf($u, 'anlegen', ['type' => 'article', 'parent' => '']) ? '<form method="post" action="'.$base.'admin/neu">'.csrf_field().'<button class="haupt breit">＋ Neuer Artikel</button></form>' : '')
+        .(eigenes_dashboard() ? $link('', 'Übersicht', 'uebersicht') : '')
+        .(artikel_an() && darf($u, 'anlegen', ['type' => 'article', 'parent' => '']) ? '<form method="post" action="'.$base.'admin/neu">'.csrf_field().'<button class="haupt breit">＋ Neuer Artikel</button></form>' : '')
         .($pages ? '<div id="baum">'.admin_areas($active).'</div>'
             .(darf($u, 'anlegen', ['type' => 'page', 'parent' => '']) ? '<form method="post" action="'.$base.'admin/neu-seite">'.csrf_field().'<button class="breit">＋ Neue Seite</button></form>' : '')
-            : $link('', 'Artikel', 'artikel'))
+            : (artikel_an() && !eigenes_dashboard() ? $link('', 'Artikel', 'artikel') : ''))
+        .(artikel_an() && eigenes_dashboard() && (!$pages || !archive_page()) ? $link('artikel', 'Artikel', 'artikel') : '')
         .admin_module_links($u, $active)
-        .($u['role'] === 'admin' ? '<h3>Verwaltung</h3>'.$link('benutzer', 'Benutzer und Rechte', 'benutzer').$link('einstellungen', 'Einstellungen', 'einstellungen') : '')
+        .($u['role'] === 'admin' ? admin_gruppe('verwaltung', $link('benutzer', 'Benutzer und Rechte', 'benutzer').$link('einstellungen', 'Einstellungen', 'einstellungen')) : '')
         .'</aside><main>'.$body.'</main></div></html>';
     exit;
 }
@@ -61,6 +68,7 @@ function json_out(array $d, int $code = 200): never { http_response_code($code);
 // Eintrag muss existieren, lesbar und bearbeitbar sein. Nicht Lesbares sieht aus wie nicht vorhanden.
 function need(array $u, ?array $item): array {
     if (!$item || !darf($u, 'lesen', item_meta($item))) not_found();
+    if (abgeschaltet($item)) not_found();
     nur_wenn(can_edit($u, alle()[$item['id']]));
     return $item;
 }
@@ -90,9 +98,10 @@ function admin_route(string $path): void {
     if ($post) csrf_check();
     if ($action !== 'logout') nur_wenn(backend_offen($u));
     match (true) {
-        $action === '' => admin_list($u),
+        $action === '' => admin_start($u),
+        $action === 'artikel' && artikel_an() => admin_list($u),
         $action === 'logout' && $post => (function () { $_SESSION = []; session_destroy(); redirect('admin/'); })(),
-        $action === 'neu' && $post => admin_new($u),
+        $action === 'neu' && $post && artikel_an() => admin_new($u),
         $action === 'neu-seite' && $post => admin_new_page($u),
         $action === 'tree' && $post => admin_move($u),
         $action === 'index' && $post && $u['role'] === 'admin' => (function () { locked(fn() => index_rebuild()); redirect('admin/'); })(),
@@ -111,7 +120,7 @@ function admin_route(string $path): void {
             if ($target['type'] === 'page' && $target['status'] === 'online') { http_response_code(409); exit('Bitte die Seite zuerst offline nehmen (als Entwurf speichern), dann löschen.'); }
             if (kinder_alle($arg)) { http_response_code(409); exit('Die Seite hat Unterseiten. Bitte diese zuerst verschieben oder löschen.'); }
             locked(function () use ($arg, $target) { $vorher = adressen($arg); item_delete($arg); melden('geloescht', $arg, $target, null, $vorher); });
-            redirect('admin/');
+            redirect($target['type'] === 'article' ? artikel_liste_url() : 'admin/');
         })(),
         $action === 'vorschau' => (function () use ($u, $arg) { render_item(need($u, item_get($arg))); exit; })(),
         $action === 'benutzer' && $u['role'] === 'admin' => admin_users($u, $post),
@@ -133,6 +142,14 @@ function admin_ziele(array $u): never {
     header('Cache-Control: no-store');
     json_out($aus);
 }
+// Startseite des Backends: ein Dashboard, sonst die Artikelliste
+function admin_start(array $u): never {
+    $d = dashboard($u);
+    if (!$d) admin_list($u);
+    admin_page($d['titel'], $d['html'], $u, 'uebersicht');
+}
+// Adresse der Artikelliste
+function artikel_liste_url(): string { return eigenes_dashboard() ? 'admin/artikel' : 'admin/'; }
 // Artikelliste mit Suche, Statusfilter und Blättern
 function admin_list(array $u): never {
     global $base;

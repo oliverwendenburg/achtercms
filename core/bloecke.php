@@ -37,7 +37,8 @@ function bloecke_texte(array $bloecke, callable $f): array {
 }
 // Die Blöcke eines Eintrags, auch für Seiten ohne gespeicherte Blöcke
 function bloecke(array $item): array {
-    return $item['bloecke'] ?: [['typ' => 'text', 'html' => $item['html']], ['typ' => 'seitengalerie', 'verteilen' => $item['distribute'] ? '1' : '']];
+    $da = $item['bloecke'] ?: [['typ' => 'text', 'html' => $item['html']], ['typ' => 'seitengalerie', 'verteilen' => $item['distribute'] ? '1' : '']];
+    return funktion_an('seitengalerie') ? $da : array_values(array_filter($da, fn($b) => $b['typ'] !== 'seitengalerie'));
 }
 // Prüft die Blöcke aus dem Editor. $html säubert Textfelder. Gibt Fehlermeldung oder Liste zurück.
 function bloecke_pruefen(array $arten, array $eingabe, array $bilder, array $dateien, callable $html, array $alt = []): array|string {
@@ -78,7 +79,9 @@ function bloecke_ebene(array $arten, array $eingabe, array $bilder, array $datei
     return $aus;
 }
 // Braucht es das Feld "Bloecke"? Ein Textblock mit Seitengalerie am Ende ist der Normalfall ohne.
-function bloecke_noetig(array $bloecke): bool { return array_column($bloecke, 'typ') !== ['text', 'seitengalerie'] || isset($bloecke[0]['breite']); }
+function bloecke_noetig(array $bloecke): bool {
+    return array_column($bloecke, 'typ') !== (funktion_an('seitengalerie') ? ['text', 'seitengalerie'] : ['text']) || isset($bloecke[0]['breite']);
+}
 // Alle Werte aus Blöcken oder Feldern, außer Blockart und Text. Darunter sind die ausgewählten Dateien,
 // egal wie ein Theme seine Felder nennt.
 function werte_flach(array $daten): array {
@@ -97,7 +100,7 @@ function datei_verwendet(array $item, string $file): bool {
     foreach (alle() as $m) if (in_array("{$item['id']}/$file", $m['fremd'] ?? [], true) && visible($m)) return true;
     $bild = array_search($file, array_column($item['images'], 'file'), true);
     // Bilder: ohne Blöcke alle, sonst über die Seitengalerie; das erste Bild dient als Vorschaubild
-    return $bild !== false && ($bild === 0 || !$item['bloecke'] || in_array('seitengalerie', array_column($item['bloecke'], 'typ'), true));
+    return $bild !== false && ($bild === 0 || (funktion_an('seitengalerie') && (!$item['bloecke'] || in_array('seitengalerie', array_column($item['bloecke'], 'typ'), true))));
 }
 // Text der Blöcke außerhalb der Textfelder, für die Suche
 function bloecke_text(string $json): string {
@@ -115,7 +118,7 @@ function bloecke_html(array $item): string {
     preg_match_all('~data-bild="([^"]+)"~', $item['html'], $m);
     foreach ($m[1] as $f) $belegt[html_entity_decode($f)] = true;
     $rest = array_values(array_filter($item['images'], fn($b) => !isset($belegt[$b['file']])));
-    $verteilen = (bool)array_filter($item['bloecke'], fn($b) => $b['typ'] === 'seitengalerie' && ($b['verteilen'] ?? '') === '1');
+    $verteilen = funktion_an('seitengalerie') && array_filter($item['bloecke'], fn($b) => $b['typ'] === 'seitengalerie' && ($b['verteilen'] ?? '') === '1');
     $absatz = 0;
     // Ein Block als HTML
     $einer = function (array $b) use (&$ebene, &$absatz, $item, $bilder, $dateien, $rest, $verteilen): string {

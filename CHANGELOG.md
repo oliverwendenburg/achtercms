@@ -1,6 +1,10 @@
 # Änderungen
 
 ## Unveröffentlicht
+- Artikel lassen sich unter Einstellungen abschalten (oder mit `'artikel' => false` in `config.php`). Vorhandene Artikel bleiben gespeichert, sind aber nirgends zu sehen. Statt der Artikelliste zeigt das Backend dann eine durchsuchbare Übersicht aller Seiten
+- Auch die Seitengalerie lässt sich dort abschalten (`'seitengalerie' => false`). Bilder erscheinen dann nur, wo sie im Text oder in einem Block stehen
+- Die Bereiche der Seitenleiste lassen sich zuklappen; wie sie anfangs stehen, legt man unter Einstellungen fest (auch „nur beim Bearbeiten aufgeklappt“)
+- Module können über `andocken.php` ein eigenes Dashboard mitbringen (`dashboard`)
 - Editor: Links auf eigene Seiten und Artikel setzt man über den Titel, mit dem Knopf „Link“, Strg/⌘ + K oder `[[`. Solche Links bleiben beim Verschieben richtig; ist das Ziel Entwurf, gelöscht oder gesperrt, erscheint nur der Text. Ein Zurück auf einen älteren Kern verlöre diese Links beim nächsten Speichern
 - Module können über `andocken.php` Anmeldung, Rechte je Seite, Seitentypen, eigene Angaben im Editor und Skripte beitragen (siehe `docs/entwicklung/architektur.md`). Skripte erreichen den offenen Editor über `form.editor`. Ohne solche Module bleibt alles wie bisher
 - Ein in `config.php` eingetragenes, aber fehlendes Modul führt zu einer Fehlermeldung statt zu einer Website ohne seine Funktionen

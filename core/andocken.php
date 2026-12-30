@@ -1,9 +1,9 @@
 <?php
 // Andockstellen: modules/<name>/andocken.php gibt ein Array zurück, mit dem ein Modul den Kern erweitert.
-// Schlüssel: zugang, konto, darf, seitentypen, eigenschaften, geaendert, backend (docs/entwicklung/architektur.md).
+// Schlüssel: zugang, konto, darf, seitentypen, eigenschaften, geaendert, backend, dashboard (docs/entwicklung/architektur.md).
 // Alles ist freiwillig. Ein Fehler in zugang, konto oder darf beendet den Aufruf, es wird nichts gezeigt.
 
-const ANDOCKSTELLEN = ['zugang', 'konto', 'darf', 'seitentypen', 'eigenschaften', 'geaendert', 'backend'];
+const ANDOCKSTELLEN = ['zugang', 'konto', 'darf', 'seitentypen', 'eigenschaften', 'geaendert', 'backend', 'dashboard'];
 
 // Die Andockungen der eingetragenen Module, nach Modulname. Fehlt ein Modul, wird nichts ausgeliefert.
 function andocken(): array {
@@ -101,8 +101,11 @@ function lesbar(array $meta): bool { return !haken('darf') || darf(wer(), 'lesen
 
 // Hat das Konto im Backend überhaupt etwas zu tun? Lokale Konten immer.
 function backend_offen(array $u): bool {
-    if (!isset($u['modul']) || $u['role'] === 'admin' || darf_seiten($u) || darf($u, 'anlegen', ['type' => 'article', 'parent' => ''])) return true;
-    foreach (alle('article') as $m) if (darf($u, 'bearbeiten', $m)) return true;
+    if (!isset($u['modul']) || $u['role'] === 'admin' || darf_seiten($u)) return true;
+    if (artikel_an()) {
+        if (darf($u, 'anlegen', ['type' => 'article', 'parent' => ''])) return true;
+        foreach (alle('article') as $m) if (darf($u, 'bearbeiten', $m)) return true;
+    }
     return (bool)admin_modules($u);
 }
 // Gehört der Seitenbaum ins Backend dieses Kontos?
@@ -110,6 +113,14 @@ function darf_seiten(array $u): bool {
     if (kern_darf($u, 'bearbeiten', ['type' => 'page']) || darf($u, 'anlegen', ['type' => 'page', 'parent' => ''])) return true;
     if (haken('darf')) foreach (alle('page') as $m) if (darf($u, 'bearbeiten', $m)) return true;
     return false;
+}
+
+// Steht auf der Startseite des Backends etwas anderes als die Artikelliste?
+function eigenes_dashboard(): bool { return haken('dashboard') !== [] || !artikel_an(); }
+// Das Dashboard eines Moduls als ['titel', 'html']. Ohne Artikel gilt sonst die Seitenstruktur, sonst null.
+function dashboard(array $u): ?array {
+    foreach (haken('dashboard') as $f) if (($d = $f($u)) !== null) return $d;
+    return artikel_an() ? null : ['titel' => 'Übersicht', 'html' => struktur_html($u)];
 }
 
 // Skripte und Stile der Module fürs Backend: Adresse "modul/<name>/<datei>" => Pfad

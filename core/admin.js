@@ -64,6 +64,24 @@ function sortable(root, { item, handle, where, drop }) {
     });
 }
 
+// Bereiche der Seitenleiste auf- und zuklappen. Was man selbst umstellt, gilt bis zum Schließen des Fensters,
+// getrennt danach, ob gerade eine Seite bearbeitet wird.
+const merkplatz = 'klappen:' + (/\/admin\/(edit|fassungen)\//.test(location.pathname) ? 'bearbeiten' : 'sonst');
+const gemerkt = JSON.parse(sessionStorage.getItem(merkplatz) || '{}');
+function klappe(knopf, offen) {
+    knopf.closest('#baum ul, .klappgruppe').classList.toggle('zu', !offen);
+    knopf.setAttribute('aria-expanded', offen);
+}
+document.querySelectorAll('.klappe').forEach((knopf) => {
+    if (knopf.dataset.klappe in gemerkt) klappe(knopf, gemerkt[knopf.dataset.klappe]);
+    knopf.addEventListener('click', () => {
+        const offen = knopf.getAttribute('aria-expanded') !== 'true';
+        klappe(knopf, offen);
+        gemerkt[knopf.dataset.klappe] = offen;
+        sessionStorage.setItem(merkplatz, JSON.stringify(gemerkt));
+    });
+});
+
 const tree = document.getElementById('baum');
 if (tree) sortable(tree, {
     item: 'li', handle: '.griff',
@@ -156,6 +174,30 @@ function filtern(suche) {
         if (!a || e.metaKey || e.ctrlKey) return;
         e.preventDefault(); clearTimeout(warten); laden(a.getAttribute('href')); scrollTo(0, 0);
     });
+}
+// Übersicht aller Seiten: beim Tippen filtern. Treffer zeigen ihren Weg und alles darunter, Enter öffnet den ersten.
+const strukturfilter = document.getElementById('strukturfilter');
+if (strukturfilter) {
+    const knoten = [...document.querySelectorAll('.struktur li')];
+    const passt = (li, q) => li.dataset.titel.includes(q);
+    const filtere = () => {
+        const q = strukturfilter.value.trim().toLowerCase();
+        // von unten nach oben, damit Eltern wissen, ob darunter etwas bleibt
+        for (const li of [...knoten].reverse()) {
+            let oben = li.parentElement.closest('li');
+            while (oben && !passt(oben, q)) oben = oben.parentElement.closest('li');
+            li.hidden = !(passt(li, q) || oben || li.querySelector('li:not([hidden])'));
+        }
+        document.querySelectorAll('.struktur ul.karte').forEach(k => { k.hidden = !k.querySelector(':scope > li:not([hidden])'); });
+        document.querySelectorAll('.struktur section').forEach(s => { s.hidden = !s.querySelector('ul.karte:not([hidden])'); });
+        document.getElementById('struktur-leer').hidden = !q || knoten.some(li => !li.hidden);
+    };
+    strukturfilter.addEventListener('input', filtere);
+    strukturfilter.addEventListener('keydown', e => {
+        const q = strukturfilter.value.trim().toLowerCase();
+        if (e.key === 'Enter' && q) knoten.find(li => !li.hidden && passt(li, q))?.querySelector('a:not(.ansehen)')?.click();
+    });
+    filtere();
 }
 const suche = document.querySelector('form.suche');
 if (suche) filtern(suche);

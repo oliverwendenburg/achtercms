@@ -351,3 +351,35 @@ main.gast { min-height: 100vh; padding: 1rem; display: flex; flex-direction: col
 .linkdialog li.leer { cursor: default; }
 .linkdialog footer { display: flex; justify-content: flex-end; gap: .5rem; }
 .linkdialog footer button:first-child:not([hidden]) { margin-right: auto; }
+/* Übersicht aller Seiten */
+.struktur h2 { margin: 1.5rem 0 .6rem; }
+.struktur-karten { columns: 17rem; column-gap: .8rem; }
+.struktur ul { list-style: none; margin: 0; padding: 0; }
+.struktur ul.karte { break-inside: avoid; margin: 0 0 .8rem; padding: .5rem .8rem; }
+.struktur ul ul { padding-left: .7rem; margin-left: .1rem; border-left: 1px solid var(--trenn); }
+.struktur-zeile { display: flex; align-items: baseline; gap: .4rem; padding: .2rem 0; }
+.struktur-zeile > a:first-child { color: var(--tinte); min-width: 0; overflow-wrap: anywhere; }
+.struktur ul.karte > li > .struktur-zeile { font-weight: 600; }
+.struktur-zeile .ansehen { margin-left: auto; }
+.struktur-zeile > :is(.ansehen, form) { flex: none; color: var(--leise); }
+.struktur-zeile > span:first-child ~ .ansehen, .struktur-zeile form:only-of-type { margin-left: auto; }
+.struktur-zeile .ansehen ~ form { margin-left: 0; }
+.struktur-zeile form { margin: 0; font-weight: 400; }
+.struktur [hidden] { display: none; }
+/* Bausteine für die Seiten der Module: Karten untereinander, Formularzeile, Marken, mehrspaltige Liste */
+main > .karte, main > .zweier.oben { margin: 0 0 1.2rem; }
+main > p.leise { margin: 0 0 1rem; max-width: 60rem; }
+.karte > h2:first-child { margin-top: 0; }
+.karte > .daten:last-child { margin-bottom: 0; }
+.karte > .daten { border-top: 0; }
+.feldzeile { display: flex; flex-wrap: wrap; gap: .8rem; align-items: flex-end; }
+.feldzeile label { flex: 1 1 16rem; margin: 0; }
+.marke-klein { display: inline-block; padding: .05rem .45rem; border: 1px solid var(--trenn); border-radius: var(--r); background: var(--rahmen); font-size: .8rem; white-space: nowrap; }
+.spaltenliste { columns: 16rem; column-gap: 1.5rem; margin: 0; padding-left: 1.1rem; }
+.spaltenliste li { break-inside: avoid; padding: .15rem 0; }
+/* Klappbare Bereiche der Seitenleiste */
+.seitenleiste button.klappe { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 0; margin: 0; padding: .2rem 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.seitenleiste button.klappe:hover { background: var(--schwebe); }
+.klappe::after { content: ""; width: .4rem; height: .4rem; margin-right: .3rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.klappe[aria-expanded=false]::after { transform: rotate(-45deg); }
+#baum ul.zu > li:not(.bereich), .klappgruppe.zu > :not(h3) { display: none; }

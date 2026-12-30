@@ -2,7 +2,7 @@
 // Modul "Archiv": /artikel/, /artikel/JJJJ/ und /artikel/JJJJ/M/, je mit ?seite=2
 return function (string $path): bool {
     global $base;
-    if (!preg_match('~^artikel(?:/(\d{4})(?:/(\d{1,2}))?)?$~', $path, $m)) return false;
+    if (!artikel_an() || !preg_match('~^artikel(?:/(\d{4})(?:/(\d{1,2}))?)?$~', $path, $m)) return false;
     // Das Filterformular schickt ?jahr=…&monat=…, daraus wird die lesbare Adresse
     if (isset($_GET['jahr'])) {
         $y = (int)$_GET['jahr']; $mon = (int)($_GET['monat'] ?? 0);

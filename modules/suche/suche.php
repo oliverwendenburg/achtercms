@@ -138,7 +138,7 @@ function suche(string $q, int $seite = 1, int $je = 10): array {
     if (!$woerter) return $r;
     $datei = suche_index();
     // zweite Sicherung: nie etwas zeigen, das inzwischen offline ist. Der Index gilt für alle, gefiltert wird je Person.
-    $sichtbar = array_filter(suche_sichtbar(), 'lesbar');
+    $sichtbar = array_filter(suche_sichtbar(), fn($m) => !abgeschaltet($m) && lesbar($m));
     $funde = [];
     $h = fopen($datei, 'r');
     $nadeln = array_map('suche_nadel', $woerter);
