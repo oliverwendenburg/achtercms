@@ -340,3 +340,14 @@ main.gast { min-height: 100vh; padding: 1rem; display: flex; flex-direction: col
 .zweispaltig { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 0 2rem; }
 .formular { max-width: 40rem; } .wahl:not(button) { display: flex; gap: .4rem; margin: .8rem 0; } .wahl a[aria-current] { font-weight: 500; }
 .tab input[type="number"] { width: 5rem; display: inline-block; }
+
+/* Link-Dialog */
+.linkdialog { width: min(34rem, 96vw); max-height: 80vh; margin-top: 12vh; padding: .7rem; border: 1px solid var(--knopf); border-radius: var(--r); background: var(--flaeche); color: var(--tinte); box-shadow: var(--schatten); }
+.linkdialog::backdrop { background: #0006; }
+.linkdialog ul { list-style: none; margin: .5rem 0; padding: 0; max-height: 45vh; overflow-y: auto; }
+.linkdialog li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: .45rem .6rem; border-radius: var(--r); cursor: pointer; }
+.linkdialog li[aria-selected=true] { background: var(--auswahl); }
+.linkdialog li small, .linkdialog li.leer { color: var(--leise); }
+.linkdialog li.leer { cursor: default; }
+.linkdialog footer { display: flex; justify-content: flex-end; gap: .5rem; }
+.linkdialog footer button:first-child:not([hidden]) { margin-right: auto; }

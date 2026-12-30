@@ -63,9 +63,10 @@ Backend: Seitengerüst, Verteiler, Helfer und Artikelliste. Dazu gehören admin-
 | `need(array $u, ?array $item): array` | 62 | Eintrag muss existieren, lesbar und bearbeitbar sein. Nicht Lesbares sieht aus wie nicht vorhanden. |
 | `field(string $label, string $name, string $type = 'text', string $extra = ''): string` | 68 | Pflichtfeld für Anmelde- und Kontoformulare |
 | `admin_route(string $path): void` | 73 | Verteiler für alle Adressen unter /admin |
-| `admin_list(array $u): never` | 123 | Artikelliste mit Suche, Statusfilter und Blättern |
-| `new_item(array $u, string $type, array $more = []): never` | 155 | Leeren Entwurf anlegen und in den Editor wechseln |
-| `admin_new(array $u): never` | 162 | Neuer Artikel |
+| `admin_ziele(array $u): never` | 124 | Seiten und Artikel, auf die der Editor verlinken kann: nur, was die Person lesen darf |
+| `admin_list(array $u): never` | 137 | Artikelliste mit Suche, Statusfilter und Blättern |
+| `new_item(array $u, string $type, array $more = []): never` | 169 | Leeren Entwurf anlegen und in den Editor wechseln |
+| `admin_new(array $u): never` | 176 | Neuer Artikel |
 
 ## core/andocken.php
 
@@ -203,8 +204,9 @@ Seitentypen mit festen Feldern. Ein Theme beschreibt sie in theme.php: 'seitenty
 | `menu_entry(array $m, array $trail): array` | 105 | Menüpunkt mit Zustand current, section oder link |
 | `paging(array $list, int $per): array` | 109 | Liste in Seiten teilen (?seite=2) |
 | `pager(int $page, int $pages, array $query = [], string $param = 'seite'): array` | 115 | Links zum Blättern. $query: weitere Angaben, die erhalten bleiben; $param: Name der Seitenzahl in der Adresse |
-| `text_html(array $item, string $quelle): string` | 127 | Ein Stück Editor-HTML für die Website aufbereiten: Bilder einsetzen, Links und Tabellen anpassen |
-| `body_html(array $item): string` | 142 | Inhalt einer Seite: die Blöcke, ohne gespeicherte Blöcke nur der Text |
+| `interne_links(string $html): string` | 128 | Links mit href="seite:&lt;Id>" zeigen auf die heutige Adresse des Ziels. Fehlt es, ist es Entwurf oder nicht lesbar, bleibt nur der Text; dann erscheint weder Adresse noch Id. |
+| `text_html(array $item, string $quelle): string` | 137 | Ein Stück Editor-HTML für die Website aufbereiten: Bilder einsetzen, Links und Tabellen anpassen |
+| `body_html(array $item): string` | 153 | Inhalt einer Seite: die Blöcke, ohne gespeicherte Blöcke nur der Text |
 
 ## core/html.php
 
@@ -380,6 +382,18 @@ Felder eines Seitentyps (core/felder.php). Die Werte stehen in item.felder und g
 | `felderZeichnen(item, geaendert)` | 58 | Alle Felder des Seitentyps unter dem Editor aufbauen |
 | `feldOderListe(name, d, ziel, geaendert, item)` | 62 | Ein Einzelfeld oder eine Liste von Einträgen |
 
+## core/links.js
+
+Dialog zum Setzen eines Links: Seiten und Artikel nach Titel finden oder eine Adresse nach außen eingeben.
+
+| Funktion | Zeile | Aufgabe |
+|---|---:|---|
+| `adresse(t)` | 9 | Adresse nach außen oder auf der eigenen Website, sonst null |
+| `ende(antwort)` | 15 | Antwort merken und schließen |
+| `markiere(n)` | 21 | Treffer n hervorheben, am Ende wieder vorn |
+| `suche()` | 28 | Treffer zur Eingabe zeigen |
+| `bauen()` | 45 | Dialog beim ersten Aufruf anlegen |
+
 ## core/schreiben.js
 
 Schreiben im Editor: Textfelder, Verlauf, Formate, Tabellen, Quelltext und Rechtsklick. Kennt ed.item, ed.form, ed.holder, ed.geaendert, ed.src und ruft für Blöcke ed.herausloesen und ed.tabelleNach.
@@ -392,22 +406,24 @@ Schreiben im Editor: Textfelder, Verlauf, Formate, Tabellen, Quelltext und Recht
 | `aktiv(k, n = k?.text)` | 75 | Den Block hervorheben und ihm die Werkzeuge in den Kopf setzen; n ist das Textfeld, in dem geschrieben wird |
 | `parken()` | 99 | Werkzeuge aus dem Block nehmen, etwa bevor er verschwindet |
 | `textfeld(html, ablegen, tabelle = false)` | 106 | Ein neues Textfeld mit allem, was zum Schreiben gehört. Im Tabellenblock steht darin genau eine Tabelle. |
-| `restore()` | 148 | Gemerkte Textmarkierung wiederherstellen |
-| `closest(selector)` | 157 | Nächstes passendes Element um die Schreibmarke |
-| `blocks()` | 164 | Von der Markierung berührte Absätze |
-| `span(cls)` | 168 | Klasse auf den markierten Text legen oder wieder wegnehmen |
-| `zerlegen(t)` | 184 | Zellen aus Excel, Numbers oder einer Website: Spalten durch Tabulator, Zeilen durch Umbruch, Sonderfälle in "…" |
-| `fuellen(z, t)` | 197 | Eingefügte Zellen ab der Zelle z eintragen, die Tabelle wächst bei Bedarf |
-| `schreibeIn(n)` | 205 | Schreibmarke in ein Textfeld setzen, bei einer Tabelle in die erste Zelle |
-| `table(cmd)` | 211 | Tabellenbefehle: Zeilen, Spalten, Kopfzeile |
-| `pick(img)` | 237 | Auswahl übernehmen (Auswahlfeld bzw. angeklicktes Bild) |
-| `command(cmd)` | 244 | Befehl der Werkzeugleiste ausführen |
-| `toggleSource()` | 286 | Zwischen Text und HTML-Quelltext wechseln |
-| `fill(img)` | 295 | Rechtsklick-Menü füllen |
-| `rechtsklick(n, e)` | 321 | Rechtsklick in einem Textfeld |
-| `toText(file, r)` | 339 | Galeriebild in den Text setzen |
-| `linkFile(file, label, at)` | 352 | Datei als Link an eine Stelle im Text setzen |
-| `stelle(x, y)` | 365 | Stelle im Text unter einem Punkt des Fensters |
+| `restore()` | 151 | Gemerkte Textmarkierung wiederherstellen |
+| `closest(selector)` | 160 | Nächstes passendes Element um die Schreibmarke |
+| `blocks()` | 167 | Von der Markierung berührte Absätze |
+| `span(cls)` | 171 | Klasse auf den markierten Text legen oder wieder wegnehmen |
+| `zerlegen(t)` | 187 | Zellen aus Excel, Numbers oder einer Website: Spalten durch Tabulator, Zeilen durch Umbruch, Sonderfälle in "…" |
+| `fuellen(z, t)` | 200 | Eingefügte Zellen ab der Zelle z eintragen, die Tabelle wächst bei Bedarf |
+| `schreibeIn(n)` | 208 | Schreibmarke in ein Textfeld setzen, bei einer Tabelle in die erste Zelle |
+| `table(cmd)` | 214 | Tabellenbefehle: Zeilen, Spalten, Kopfzeile |
+| `pick(img)` | 240 | Auswahl übernehmen (Auswahlfeld bzw. angeklicktes Bild) |
+| `command(cmd)` | 247 | Befehl der Werkzeugleiste ausführen |
+| `verlinke(klammern = null)` | 274 | Link setzen, ändern oder entfernen. klammern: die getippten „[[“, die der Link ersetzt. |
+| `klammern()` | 295 | „[[“ direkt vor der Schreibmarke: Bereich der beiden Klammern, sonst null |
+| `toggleSource()` | 311 | Zwischen Text und HTML-Quelltext wechseln |
+| `fill(img)` | 320 | Rechtsklick-Menü füllen |
+| `rechtsklick(n, e)` | 346 | Rechtsklick in einem Textfeld |
+| `toText(file, r)` | 364 | Galeriebild in den Text setzen |
+| `linkFile(file, label, at)` | 377 | Datei als Link an eine Stelle im Text setzen |
+| `stelle(x, y)` | 390 | Stelle im Text unter einem Punkt des Fensters |
 
 ## modules/archiv/module.php
 

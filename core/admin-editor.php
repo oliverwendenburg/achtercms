@@ -39,7 +39,7 @@ function toolbar(): string {
     return '<div class="werkzeuge" role="toolbar" aria-label="Text gestalten" hidden>'
         .$g('gruppe', $b('undo', 'undo', 'Rückgängig (⌘Z)'), $b('redo', 'redo', 'Wiederholen (⇧⌘Z)'))
         .$g('gruppe nurtext', '<select id="absatz" title="Absatzformat" aria-label="Absatzformat"><option value="p">Text</option><option value="h2">Überschrift</option><option value="h3">Zwischenüberschrift</option><option value="blockquote">Zitat</option></select>')
-        .$g('gruppe', $b('bold', 'bold', 'Fett (⌘B)'), $b('italic', 'italic', 'Kursiv (⌘I)'), $b('link', 'link', 'Link einfügen oder ändern'))
+        .$g('gruppe', $b('bold', 'bold', 'Fett (⌘B)'), $b('italic', 'italic', 'Kursiv (⌘I)'), $b('link', 'link', 'Link einfügen oder ändern (⌘K)'))
         .$g('gruppe nurtext', $b('insertUnorderedList', 'ul', 'Aufzählung'), $b('insertOrderedList', 'ol', 'Nummerierung'),
             '<details class="klapp"><summary title="Weitere Werkzeuge">Mehr</summary><div>',
             $g('reihe', $b('underline', 'underline', 'Unterstrichen (⌘U)'), $t('strikeThrough', '<s>S</s>', 'Durchgestrichen'), $t('superscript', 'x²', 'Hochgestellt'), $t('subscript', 'x₂', 'Tiefgestellt')),

@@ -114,13 +114,16 @@ function schreiben(ed) {
             ablegen(copy.textContent.trim() || copy.querySelector('img,hr,table') ? copy.innerHTML : '');
         };
         n.addEventListener('focus', () => activate(n));
-        n.addEventListener('input', () => {
+        n.addEventListener('input', e => {
             activate(n);
+            const k = e.inputType === 'insertText' && e.data?.endsWith('[') && klammern();
+            if (k) verlinke(k);
             if (tabelle && !n.querySelector('td,th')) { const v = verlaeufe.get(n); n.innerHTML = v.stand[v.at]; range = null; }
             clearTimeout(timer); timer = setTimeout(remember, 500);
         });
         n.addEventListener('keydown', e => {
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); step(e.shiftKey ? 1 : -1); }
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); const s = getSelection(); if (s.rangeCount) range = s.getRangeAt(0).cloneRange(); command('link'); }
             const z = (e.key === 'Tab' || e.key === 'Enter') && closest('td,th');
             if (!z) return;
             if (e.key === 'Enter') { if (!closest('li')) { e.preventDefault(); document.execCommand('insertLineBreak'); } return; }
@@ -263,16 +266,38 @@ function schreiben(ed) {
         else if (name === 'align') blocks().forEach(b => { b.classList.remove('mitte', 'ende', 'block'); if (value) b.classList.add(value); });
         else if (name === 'span') span(value);
         else if (name === 'head' || /^(row|col|table)[+-]/.test(name)) table(name);
-        else if (name === 'link') {
-            const a = closest('a'), url = prompt(a ? 'Adresse ändern (leer: Link entfernen)' : 'Adresse (https://…)', a?.getAttribute('href') || 'https://');
-            if (url === null) return;
-            restore();
-            if (a && !url.trim()) a.replaceWith(...a.childNodes);
-            else if (a) a.setAttribute('href', url.trim());
-            else if (url.trim() && url !== 'https://') document.execCommand('createLink', false, url.trim());
-        }
+        else if (name === 'link') return verlinke();
         else document.execCommand(name);
         edited(); state();
+    }
+    // Link setzen, ändern oder entfernen. klammern: die getippten „[[“, die der Link ersetzt.
+    async function verlinke(klammern = null) {
+        const feld = text, a = closest('a'), stelle = range.cloneRange();
+        const antwort = await linkDialog(a ? a.getAttribute('href') : null);
+        if (!feld.isConnected) return;
+        text = feld; range = stelle; restore();
+        if (!antwort) return;
+        if (antwort.entfernen) a?.replaceWith(...a.childNodes);
+        else if (a) a.setAttribute('href', antwort.href);
+        else {
+            if (klammern) { klammern.deleteContents(); range = klammern; restore(); }
+            if (!range.collapsed) document.execCommand('createLink', false, antwort.href);
+            else {   // ohne Markierung steht der Titel des Ziels als Linktext da, dahinter geht es ohne Link weiter
+                const neu = el('a', { textContent: antwort.titel }), danach = document.createTextNode('\u00a0');
+                neu.setAttribute('href', antwort.href);
+                range.insertNode(danach); range.insertNode(neu);
+                range.setStart(danach, 1); range.collapse(true); restore();
+            }
+        }
+        edited(); state();
+    }
+    // „[[“ direkt vor der Schreibmarke: Bereich der beiden Klammern, sonst null
+    function klammern() {
+        const s = getSelection(), n = s.anchorNode;
+        if (!s.isCollapsed || n?.nodeType !== 3 || s.anchorOffset < 2 || n.data.slice(s.anchorOffset - 2, s.anchorOffset) !== '[[') return null;
+        const r = document.createRange(); r.setStart(n, s.anchorOffset - 2); r.setEnd(n, s.anchorOffset);
+        range = s.getRangeAt(0).cloneRange();
+        return closest('a') ? null : r;
     }
     box.querySelectorAll('[data-cmd]').forEach(b => {
         b.addEventListener('mousedown', e => e.preventDefault());
@@ -305,9 +330,9 @@ function schreiben(ed) {
             parts.push(group('Bild einfügen', ...(item.images.length ? [pics] : []),
                 entry('Neues Bild hochladen …', () => ed.dateien.waehlen(range.cloneRange()))));
             if (!range.collapsed) parts.push(group('Markierung', cmd('Fett', 'bold', '⌘B'), cmd('Kursiv', 'italic', '⌘I'), cmd('Unterstrichen', 'underline', '⌘U'),
-                cmd('Rot hervorheben', 'span:rot'), cmd('Link einfügen …', 'link'), cmd('Formatierung entfernen', 'removeFormat'),
+                cmd('Rot hervorheben', 'span:rot'), cmd('Link einfügen …', 'link', '⌘K'), cmd('Formatierung entfernen', 'removeFormat'),
                 entry('Kopieren', () => { restore(); document.execCommand('copy'); }, '⌘C')));
-            else if (closest('a')) parts.push(group('Link', cmd('Link entfernen', 'unlink')));
+            else parts.push(group('Link', ...(closest('a') ? [cmd('Link ändern …', 'link', '⌘K'), cmd('Link entfernen', 'unlink')] : [cmd('Link zu einer Seite …', 'link', '⌘K')])));
             parts.push(group('Absatz', cmd('Text', 'block:p'), cmd('Überschrift', 'block:h2'), cmd('Zwischenüberschrift', 'block:h3'), cmd('Zitat', 'block:blockquote'),
                 cmd('Aufzählung', 'insertUnorderedList'), cmd('Nummerierung', 'insertOrderedList')));
             parts.push(closest('td,th')

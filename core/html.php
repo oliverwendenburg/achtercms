@@ -48,7 +48,7 @@ function clean_node(DOMNode $node): void {
         foreach (iterator_to_array($c->attributes) as $a) {
             $v = trim($a->value);
             $ok = in_array($a->name, TAGS[$tag], true) && match ($a->name) {
-                'href' => (bool)preg_match('~^(https?:|mailto:|/|#|media/|[\w./-]+$)~i', $v),
+                'href' => (bool)preg_match('~^(https?:|mailto:|/|#|media/|seite:[\w-]+$|[\w./-]+$)~i', $v),
                 'src' => str_starts_with($v, 'media/') && !str_contains($v, '..'),
                 'class' => in_array($v, CLASSES[$tag] ?? CLASSES['*'], true),
                 'width', 'colspan', 'rowspan' => ctype_digit($v),

@@ -51,6 +51,7 @@ flowchart LR
 | `editor.js` | Editor: Blöcke, Speichern, Start |
 | `schreiben.js` | Textfelder, Verlauf, Formate, Tabellen, Quelltext, Rechtsklick |
 | `dateien.js` | Bilder und Dateien eines Eintrags, Bilddialog, Hochladen |
+| `links.js` | Dialog zum Setzen eines Links, Ziele aus `admin/ziele` |
 | `felder.js` | Felder der Seitentypen |
 | `liste.php` | Gemeinsame Tabelle für Listen im Backend |
 | `html.php` | Erlaubnisliste für Editor-HTML |

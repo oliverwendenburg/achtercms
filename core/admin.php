@@ -98,6 +98,7 @@ function admin_route(string $path): void {
         $action === 'index' && $post && $u['role'] === 'admin' => (function () { locked(fn() => index_rebuild()); redirect('admin/'); })(),
         $action === 'fassungen' => admin_fassungen($u, need($u, item_get($arg)), $post),
         $action === 'edit' => admin_edit($u, need($u, item_get($arg))),
+        $action === 'ziele' => admin_ziele($u),
         $action === 'save' && $post => admin_save($u, need($u, item_get($arg))),
         $action === 'upload' && $post => admin_upload(need($u, item_get($arg))),
         $action === 'teil' && $post => admin_teil(need($u, item_get($arg))),
@@ -118,6 +119,19 @@ function admin_route(string $path): void {
         isset(admin_modules($u)[$action]) => admin_modules($u)[$action]['seite']($u, $arg, $post),
         default => not_found(),
     };
+}
+// Seiten und Artikel, auf die der Editor verlinken kann: nur, was die Person lesen darf
+function admin_ziele(array $u): never {
+    $seiten = alle('page'); $aus = [];
+    foreach (['page', 'article'] as $art) foreach (items($art) as $m) {
+        if (!darf($u, 'lesen', $m)) continue;
+        $weg = [];
+        for ($x = $m['parent'] ?? '', $n = 0; $art === 'page' && isset($seiten[$x]) && $n < 20; $x = $seiten[$x]['parent'] ?? '', $n++) array_unshift($weg, $seiten[$x]['title']);
+        $aus[] = ['href' => 'seite:'.$m['id'], 'titel' => $m['title'] ?: 'Ohne Titel', 'entwurf' => !visible($m),
+            'ort' => $art === 'article' ? 'Artikel vom '.date_de($m['date'], 'j. F Y') : implode(' › ', $weg)];
+    }
+    header('Cache-Control: no-store');
+    json_out($aus);
 }
 // Artikelliste mit Suche, Statusfilter und Blättern
 function admin_list(array $u): never {

@@ -52,7 +52,7 @@ function first_paragraph(array $item): Html {
     global $base;
     $item = isset($item['html']) ? $item : item_get($item['id']);
     preg_match_all('~<p\b[^>]*>(.*?)</p>~s', preg_replace('~<img[^>]*>~', '', $item['html']), $m);
-    foreach ($m[1] as $p) if (trim(html_entity_decode(strip_tags($p)), " \n\r\t\u{a0}") !== '') return html('<p>'.str_replace('href="media/', 'href="'.$base.'media/', $p).'</p>');
+    foreach ($m[1] as $p) if (trim(html_entity_decode(strip_tags($p)), " \n\r\t\u{a0}") !== '') return html('<p>'.str_replace('href="media/', 'href="'.$base.'media/', interne_links($p)).'</p>');
     return html('<p>'.out(item_meta($item)['teaser']).'</p>');
 }
 // Die ersten n Wörter
@@ -123,6 +123,16 @@ function pager(int $page, int $pages, array $query = [], string $param = 'seite'
     return ['page' => $page, 'pages' => $pages, 'links' => $links, 'prev' => $page > 1 ? $url($page - 1) : null, 'next' => $page < $pages ? $url($page + 1) : null];
 }
 
+// Links mit href="seite:<Id>" zeigen auf die heutige Adresse des Ziels. Fehlt es, ist es Entwurf oder
+// nicht lesbar, bleibt nur der Text; dann erscheint weder Adresse noch Id.
+function interne_links(string $html): string {
+    if (!str_contains($html, 'href="seite:')) return $html;
+    $html = preg_replace_callback('~<a\b[^>]*?\shref="seite:([^"]*)"[^>]*>(.*?)</a>~s', function ($m) {
+        $ziel = alle()[$m[1]] ?? null;
+        return $ziel && visible($ziel) && lesbar($ziel) ? '<a href="'.e(item_url($ziel)).'">'.$m[2].'</a>' : $m[2];
+    }, $html);
+    return preg_replace('~\shref="seite:[^"]*"~', '', $html);
+}
 // Ein Stück Editor-HTML für die Website aufbereiten: Bilder einsetzen, Links und Tabellen anpassen
 function text_html(array $item, string $quelle): string {
     global $base;
@@ -134,6 +144,7 @@ function text_html(array $item, string $quelle): string {
     }, $quelle);
     // Seitenlinks wie "/kontakt/" gelten ab dem Ordner der Website, auch wenn sie nicht im Wurzelverzeichnis liegt
     if ($base !== '/') $html = preg_replace('~\shref="/(?!/|'.preg_quote(substr($base, 1), '~').')~', ' href="'.$base, $html);
+    $html = interne_links($html);
     // Breite Tabellen bekommen einen Rahmen, der auf dem Handy seitlich rollt
     return str_replace(['<p></p>', 'src="media/', 'href="media/', '<table', '</table>'],
         ['', 'src="'.$base.'media/', 'href="'.$base.'media/', '<div class="tabelle"><table', '</table></div>'], $html);
