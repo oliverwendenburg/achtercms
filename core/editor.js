@@ -32,6 +32,7 @@ function editor() {
     // Gemeinsames Objekt der drei Teile. text und dateien kommen nacheinander dazu, gebraucht werden sie erst beim Bedienen.
     const ed = { item, form, holder, msg, geaendert: changed, src, karten: () => karten(), herausloesen, tabelleNach };
     const text = ed.text = schreiben(ed), ablage = ed.dateien = dateien(ed);
+    form.editor = ed;   // für Skripte von Modulen: item, geaendert, holder und item.hochladen
 
     // Eintrag als Entwurf oder online speichern
     async function save(status) {

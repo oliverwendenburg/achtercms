@@ -156,7 +156,7 @@ Mit `modules/<name>/andocken.php` erweitert ein Modul den Kern, ohne dass dieser
 | `seitentypen` | Array wie im Theme | Felder und Blockarten; bei gleichem Namen geht das Theme vor |
 | `eigenschaften` | `['zeigen' => fn($u, $item): string, 'pruefen' => fn($u, $alt, $eingabe, $neu): array\|string]` | eigener Bereich im Editor. Benannte Eingaben gehen beim Speichern mit (Namen mit `[]` als Liste); `pruefen` gibt die Werte oder eine Meldung zurück |
 | `geaendert` | `fn(string $was, ?array $alt, ?array $neu): void` | nach `gespeichert`, `verschoben`, `wiederhergestellt`, `geloescht`; `$alt` und `$neu` enthalten die Adresse in `url` |
-| `backend` | Dateinamen | `.js` und `.css` aus dem Modulordner, geladen nach denen des Kerns |
+| `backend` | Dateinamen | `.js` und `.css` aus dem Modulordner, geladen nach denen des Kerns. Den offenen Editor erreichen sie über `form.editor` (`item`, `geaendert`, `holder`, `item.hochladen`) |
 
 **Rechte.** `darf()` im Kern ist die einzige Stelle. Lehnt ein Modul ab, gilt das, auch für Admins. Lesen gilt nur, wenn auch alle übergeordneten Seiten lesbar sind, alle anderen Rechte setzen Lesen voraus. Sagt kein Modul etwas, gilt die Regel des Kerns; Konten aus Modulen dürfen nach ihr nur lesen.
 

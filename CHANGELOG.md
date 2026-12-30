@@ -2,7 +2,7 @@
 
 ## Unveröffentlicht
 - Editor: Links auf eigene Seiten und Artikel setzt man über den Titel, mit dem Knopf „Link“, Strg/⌘ + K oder `[[`. Solche Links bleiben beim Verschieben richtig; ist das Ziel Entwurf, gelöscht oder gesperrt, erscheint nur der Text. Ein Zurück auf einen älteren Kern verlöre diese Links beim nächsten Speichern
-- Module können über `andocken.php` Anmeldung, Rechte je Seite, Seitentypen, eigene Angaben im Editor und Skripte beitragen (siehe `docs/entwicklung/architektur.md`). Ohne solche Module bleibt alles wie bisher
+- Module können über `andocken.php` Anmeldung, Rechte je Seite, Seitentypen, eigene Angaben im Editor und Skripte beitragen (siehe `docs/entwicklung/architektur.md`). Skripte erreichen den offenen Editor über `form.editor`. Ohne solche Module bleibt alles wie bisher
 - Ein in `config.php` eingetragenes, aber fehlendes Modul führt zu einer Fehlermeldung statt zu einer Website ohne seine Funktionen
 - Der Index wird beim ersten Aufruf nach dem Update neu aufgebaut
 - Editor: Jeder Block ist eine eigene Karte, die Werkzeuge stehen am aktiven Block, Seltenes unter „Mehr“
