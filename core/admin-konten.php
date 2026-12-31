@@ -119,6 +119,8 @@ function admin_users(array $u, bool $post): never {
             elseif (($new || $pass !== '') && strlen($pass) < 10) $error = 'Das Passwort braucht mindestens 10 Zeichen.';
             else {
                 $all[$name] = ['role' => $role] + ($pass !== '' ? ['hash' => password_hash($pass, PASSWORD_DEFAULT)] : []) + ($all[$name] ?? []);
+                if (!empty($_POST['wechsel']) && $name !== $u['name']) $all[$name]['wechsel'] = true;
+                else unset($all[$name]['wechsel']);
                 users_save($all); $msg = "Konto „{$name}“ gespeichert."; $open = '';
                 if ($name === $u['name']) session_login($name);
             }
@@ -149,6 +151,7 @@ function admin_users(array $u, bool $post): never {
             .($new ? field('E-Mail', 'name', 'email', 'autocapitalize="none" autocomplete="off"') : '')
             .'<label>'.($new ? 'Passwort (mindestens 10 Zeichen)' : 'Neues Passwort (leer = unverändert)').'<input type="password" name="pass" minlength="10" autocomplete="new-password"'.($new ? ' required' : '').'></label>'
             .($open === $u['name'] ? '' : '<label>Rolle<select name="role"><option value="redakteur">Redakteur</option><option value="admin"'.($role === 'admin' ? ' selected' : '').'>Admin</option></select></label>')
+            .($open === $u['name'] ? '' : '<label class="haken"><input type="checkbox" name="wechsel" value="1"'.($new || !empty($all[$open]['wechsel']) ? ' checked' : '').'> Muss beim nächsten Anmelden ein neues Passwort wählen</label>')
             .'<div class="knoepfe"><button class="haupt">Speichern</button><a class="knopf" href="'.$base.'admin/benutzer">Abbrechen</a></div></form>';
     }
     admin_page('Benutzer', liste_kopf('Benutzer', count($all).' '.(count($all) === 1 ? 'Konto' : 'Konten'), '<a class="knopf haupt" href="'.$base.'admin/benutzer?konto=%2B">＋ Neues Konto</a>')

@@ -77,6 +77,26 @@ function field(string $label, string $name, string $type = 'text', string $extra
     return "<label>$label<input type=\"$type\" name=\"$name\" required $extra></label>";
 }
 
+// Vor allem anderen: Wer ein neues Passwort wählen muss, sieht nur dieses Formular
+function admin_wechsel(array $k, string $action, bool $post): never {
+    global $base;
+    if ($action === 'wach') json_out(['error' => 'abgemeldet'], 401);
+    $msg = '';
+    if ($post) {
+        csrf_check();
+        if ($action === 'logout') { $_SESSION = []; session_destroy(); redirect('admin/'); }
+        $msg = passwort_wechseln($k['name'], (string)($_POST['neu'] ?? ''), (string)($_POST['nochmal'] ?? ''));
+        if ($msg === '') redirect('admin/');
+    }
+    admin_page('Neues Passwort', '<form class="karte schmal anmeldung" method="post" action="'.$base.'admin/">'.gast_kopf().'<h2>Neues Passwort</h2>'
+        .'<p>Bevor es weitergeht, wähle bitte ein neues Passwort mit mindestens 10 Zeichen.</p>'
+        .($msg ? '<p class="fehler">'.e($msg).'</p>' : '').csrf_field()
+        .'<input type="text" name="konto" value="'.e($k['name']).'" autocomplete="username" hidden>'
+        .field('Neues Passwort', 'neu', 'password', 'minlength="10" autocomplete="new-password"')
+        .field('Noch einmal', 'nochmal', 'password', 'minlength="10" autocomplete="new-password"')
+        .'<button class="haupt">Speichern</button></form>'
+        .'<form class="zurueck" method="post" action="'.$base.'admin/logout">'.csrf_field().'<button class="link">Abmelden</button></form>');
+}
 // Verteiler für alle Adressen unter /admin
 function admin_route(string $path): void {
     global $base;
@@ -84,6 +104,8 @@ function admin_route(string $path): void {
     $post = $_SERVER['REQUEST_METHOD'] === 'POST';
     [$action, $arg] = explode('/', trim($path, '/').'/') + ['', ''];
     if (!users()) admin_setup($post);
+    $k = sitzungs_konto();
+    if ($k && !empty($k['wechsel'])) admin_wechsel($k, $action, $post);
     $u = user();
     // Lebenszeichen des Editors: hält die Sitzung wach und liefert nach neuer Anmeldung den neuen Schlüssel
     if ($action === 'wach') json_out($u ? ['csrf' => $_SESSION['csrf']] : ['error' => 'abgemeldet'], $u ? 200 : 401);

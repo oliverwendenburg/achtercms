@@ -1,6 +1,8 @@
 # Änderungen
 
 ## Unveröffentlicht
+- Aus SilverStripe 2 übernommene Konten können sich mit ihrem alten Passwort anmelden (`'hash' => 'sha1$<Salt>$<Hex>'` in `data/users.php`). Beim ersten Anmelden muss ein neues Passwort gewählt werden
+- Unter „Benutzer und Rechte“ lässt sich für jedes Konto verlangen, dass es beim nächsten Anmelden ein neues Passwort wählt; bei neuen Konten ist das vorausgewählt
 - Artikel lassen sich unter Einstellungen abschalten (oder mit `'artikel' => false` in `config.php`). Vorhandene Artikel bleiben gespeichert, sind aber nirgends zu sehen. Statt der Artikelliste zeigt das Backend dann eine durchsuchbare Übersicht aller Seiten
 - Auch die Seitengalerie lässt sich dort abschalten (`'seitengalerie' => false`). Bilder erscheinen dann nur, wo sie im Text oder in einem Block stehen
 - Die Bereiche der Seitenleiste lassen sich zuklappen; wie sie anfangs stehen, legt man unter Einstellungen fest (auch „nur beim Bearbeiten aufgeklappt“)

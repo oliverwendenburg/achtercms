@@ -12,6 +12,17 @@ Das System MUST Passwörter nur als Hash speichern und Änderungen nur mit gült
 - **WHEN** jemand ein falsches Passwort eingibt
 - **THEN** erscheint eine Meldung, die nicht verrät, ob das Konto existiert
 
+### Requirement: Erzwungener Passwortwechsel
+Das System MUST ein Konto, für das ein Wechsel aussteht, nach der Anmeldung nur das Formular für ein neues Passwort sehen lassen. Übernommene Prüfwerte alter Systeme MUST beim ersten Anmelden einen Wechsel auslösen.
+
+#### Scenario: Erste Anmeldung mit altem Passwort
+- **WHEN** sich ein übernommenes Konto mit seinem alten Passwort anmeldet
+- **THEN** erscheint nur das Formular für ein neues Passwort, bis eines gespeichert ist
+
+#### Scenario: Altes Passwort erneut gewählt
+- **WHEN** als neues Passwort das bisherige eingegeben wird
+- **THEN** wird es abgelehnt
+
 ### Requirement: Sperre nach Fehlversuchen
 Das System MUST Anmeldungen nach 8 Fehlversuchen je Adresse und Konto oder 30 je Adresse für 15 Minuten sperren.
 
